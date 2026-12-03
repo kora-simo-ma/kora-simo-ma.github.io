@@ -567,6 +567,9 @@ def build_all():
     INDEXNOW_KEY = "322611d2c6dbd709a989f1038e955845"
     with open(os.path.join(OUT, INDEXNOW_KEY + ".txt"), "w", encoding="utf-8") as f: f.write(INDEXNOW_KEY)
     with open(os.path.join(OUT, "google1ce934097ce9ef99.html"), "w", encoding="utf-8") as f: f.write("google-site-verification: google1ce934097ce9ef99.html")
+    # ---- Android app download (not linked from the site)
+    os.makedirs(os.path.join(OUT, "app"), exist_ok=True)
+    shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "src", "app", "Kora.apk"), os.path.join(OUT, "app", "Kora.apk"))
     # ---- PWA: manifest, service worker, offline page
     with open(os.path.join(OUT, "manifest.webmanifest"), "w", encoding="utf-8") as f:
         json.dump({"name": "Kora كورة", "short_name": "Kora", "description": "نتائج ومواعيد وقنوات مباريات اليوم", "lang": "ar", "dir": "rtl",
