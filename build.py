@@ -146,7 +146,7 @@ def page(path, title, desc, body, active=None, ld=None, typ="website", index=Tru
         '<link rel="stylesheet" href="/assets/style.css?v=%s">\n'
         % (esc(title), esc(desc), robots, FAVICON, esc(url), esc(SITE), typ, esc(title), esc(desc), esc(url), BASE_URL, CSS_V))
     if ld: head += '<script type="application/ld+json">%s</script>\n' % ldjson(ld)
-    head += '<script data-goatcounter="https://korasimo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>\n'
+    head += '<script data-goatcounter="https://korasimo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n'
     head += "</head>\n<body>\n<div class=\"wrap\">\n"
     out = (head + HEADER + '\n<nav aria-label="التنقل الرئيسي">' + nav + "</nav>\n" + NOTE + ('' if REAL else '<div class="ads">مساحة إعلان (نموذج)</div>\n')
            + '<main class="view on">\n' + body + "\n</main>\n" + FOOTER + '</div>\n<script src="/assets/app.js?v=%s" defer></script>\n</body>\n</html>\n' % CSS_V)
