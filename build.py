@@ -99,7 +99,7 @@ for m in MATCHES: m["url"] = u_match(m)
 def ldjson(o): return json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 # ---------------- link rewriting for fragments ----------------
-STATIC = ["home","news","competitions","teams","players","matches","now","today","tomorrow","yesterday","live","tennis","photos","forums","favorites"]
+STATIC = ["home","news","competitions","teams","players","matches","now","today","tomorrow","yesterday","live","tennis","photos","favorites"]
 def fix(h):
     h = re.sub(r'href="#/article/(\d+)"', lambda m: 'href="%s"' % u_news(int(m.group(1))), h)
     h = h.replace('href="#/home"', 'href="/"')
@@ -113,23 +113,22 @@ HEADER = rd("src/partials/header.html").replace('<div class="logo" dir="ltr" ari
 HEADER = HEADER.replace("<small>كورة</small></div>", "<small>كورة</small></a>").replace('<input placeholder="جميع الدول">', '<input placeholder="جميع الدول" aria-label="جميع الدول">')
 NOTE, FOOTER = rd("src/partials/note.html"), rd("src/partials/footer.html")
 if REAL:
-    NOTE_OLD = '<div class="note">النتائج والمواعيد والترتيب والتشكيلات والبطاقات حقيقية من مصادر غير رسمية وقد تتأخر أو تحتوي أخطاء. الأخبار واللاعبون والتنس والصور والمنتديات ما زالت نماذج. الشعارات ملك لأصحابها وتظهر للتعريف فقط. القناة المكتوبة "معتادة" ليست تأكيداً للنقل.</div>'
     NOTE = ""
-    FOOTER = ('<footer>Kora · كورة · نسخة تجريبية<br><span class="disc">مصادر البيانات: 365Scores وBSD (bzzoiro.com)، وهي مصادر غير رسمية وقد تتأخر أو تحتوي أخطاء. الأخبار في هذا الموقع مولّدة تلقائيا من بيانات المباريات. قسم اللاعبين والتنس والصور والمنتديات ما زال تجريبيا. القناة المعتادة ليست تأكيدا للنقل. وهي لا ترتبط بأي دوري أو اتحاد أو ناقل. '
+    FOOTER = ('<footer>Kora · كورة · نسخة تجريبية<br><span class="disc">مصادر البيانات: 365Scores وBSD (bzzoiro.com)، وهي مصادر غير رسمية وقد تتأخر أو تحتوي أخطاء. الأخبار في هذا الموقع مولّدة تلقائيا من بيانات المباريات. قسم اللاعبين والتنس والصور ما زال تجريبيا. القناة المعتادة ليست تأكيدا للنقل. وهي لا ترتبط بأي دوري أو اتحاد أو ناقل. '
               'الشعارات والأسماء ملك لأصحابها وتُستخدم للتعريف فقط. لا يوجد بث للمباريات في هذا الموقع.<br>آخر تحديث للبيانات: %s (توقيت المغرب)</span></footer>\n' % DATA.get("generated", "")[:16].replace("T", " "))
 DEMO_PHRASES = ["(بيانات تجريبية)", " · بيانات وهمية", "موسم تجريبي", "(نموذج)"]
 REAL_PREFIX = ("/match/", "/league/", "/team/", "/matches/", "/today/", "/tomorrow/", "/yesterday/", "/now/", "/competitions/", "/teams/", "/")
 NAV = [("/", "الرئيسية", "home"), ("/news/", "أخبار", "news"), ("/competitions/", "مسابقات", "competitions"), ("/teams/", "فرق", "teams"),
        ("/players/", "لاعبون", "players"), ("/matches/", "مباريات", "matches"), ("/now/", "الآن", "now"), ("/today/", "اليوم", "today"),
        ("/tomorrow/", "غدا", "tomorrow"), ("/yesterday/", "أمس", "yesterday"), ("/live/", "أحداث حية", "live"), ("/tennis/", "تنس", "tennis"),
-       ("/photos/", "صور", "photos"), ("/forums/", "منتديات", "forums"), ("/favorites/", "مفضلتي", "favorites")]
+       ("/photos/", "صور", "photos"), ("/favorites/", "مفضلتي", "favorites")]
 FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ff8a00'/%3E%3Ctext x='16' y='22' font-size='18' font-weight='bold' text-anchor='middle' fill='%230b1f3a' font-family='Arial'%3EK%3C/text%3E%3C/svg%3E"
 PAGES = []     # (path, indexable)
 CSS_V = ""
 
 def page(path, title, desc, body, active=None, ld=None, typ="website", index=True, h1=None):
     """Write one complete HTML file for URL `path` ('/news/' -> dist/news/index.html)."""
-    if REAL and (path == "/" or (path.startswith(REAL_PREFIX) and not path.startswith(("/news/", "/players/", "/live/", "/tennis/", "/photos/", "/forums/", "/favorites/")))):
+    if REAL and (path == "/" or (path.startswith(REAL_PREFIX) and not path.startswith(("/news/", "/players/", "/live/", "/tennis/", "/photos/", "/favorites/")))):
         for ph in DEMO_PHRASES:
             title, desc, body = title.replace(ph, ""), desc.replace(ph, ""), body.replace(ph, "")
         if ld: ld = json.loads(json.dumps(ld, ensure_ascii=False).replace("(بيانات تجريبية)", ""))
@@ -465,7 +464,7 @@ def build_all():
 
     # ---- other sections
     meta = {"players": ("لاعبون", "أفضل اللاعبين والهدافون (بيانات تجريبية)."), "live": ("أحداث المباراة الحية", "أحداث المباراة الحية: الدقيقة والبطاقات والتبديلات."),
-            "tennis": ("تنس", "نتائج وجداول التنس (بيانات تجريبية)."), "photos": ("صور", "معرض الصور (صور نموذجية)."), "forums": ("منتديات", "نقاشات الجماهير (محتوى تجريبي).")}
+            "tennis": ("تنس", "نتائج وجداول التنس (بيانات تجريبية)."), "photos": ("صور", "معرض الصور (صور نموذجية).")}
     for k, (name, desc) in meta.items():
         h = rd("src/pages/%s.html" % k)
         if k == "live":
