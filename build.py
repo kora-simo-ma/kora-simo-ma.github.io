@@ -112,6 +112,13 @@ def fix(h):
 HEADER = rd("src/partials/header.html").replace('<div class="logo" dir="ltr" aria-label="Kora">', '<a class="logo" href="/" dir="ltr" aria-label="Kora">')
 HEADER = HEADER.replace("<small>كورة</small></div>", "<small>كورة</small></a>").replace('<input placeholder="جميع الدول">', '<input placeholder="جميع الدول" aria-label="جميع الدول">')
 NOTE, FOOTER = rd("src/partials/note.html"), rd("src/partials/footer.html")
+
+# Adsterra ad units (gentle formats only: 320x50 + 300x250 banners, Social Bar / In-Page Push).
+AD_B320 = ('<div class="ads"><script>atOptions={\'key\':\'4716a246038c618eff938dea29922e64\',\'format\':\'iframe\',\'height\':50,\'width\':320,\'params\':{}};</script>'
+           '<script data-cfasync="false" src="https://bauval.org/22/4716a246038c618eff938dea29922e64"></script></div>\n')
+AD_B300 = ('<div class="ads"><script>atOptions={\'key\':\'cf1cc04fc01a55804fdaff2615052906\',\'format\':\'iframe\',\'height\':250,\'width\':300,\'params\':{}};</script>'
+           '<script data-cfasync="false" src="https://bauval.org/22/cf1cc04fc01a55804fdaff2615052906"></script></div>\n')
+AD_SOCIAL = '<script data-cfasync="false" src="https://bauval.org/14/472f9082eda078394e2ccf8ef88d0612"></script>\n'
 if REAL:
     NOTE = ""
     FOOTER = '<footer><a class="dl" href="/app/">حمل التطبيق</a> · <a class="dl" href="/privacy/">الخصوصية</a> · <span class="upd">آخر تحديث للبيانات: %s (توقيت المغرب)</span></footer>\n' % DATA.get("generated", "")[:16].replace("T", " ")
@@ -148,8 +155,9 @@ def page(path, title, desc, body, active=None, ld=None, typ="website", index=Tru
     if ld: head += '<script type="application/ld+json">%s</script>\n' % ldjson(ld)
     head += '<script data-goatcounter="https://korasimo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n'
     head += "</head>\n<body>\n<div class=\"wrap\">\n"
-    out = (head + HEADER + '\n<nav aria-label="التنقل الرئيسي">' + nav + "</nav>\n" + NOTE + ('' if REAL else '<div class="ads">مساحة إعلان (نموذج)</div>\n')
-           + '<main class="view on">\n' + body + "\n</main>\n" + FOOTER + '</div>\n<script src="/assets/app.js?v=%s" defer></script>\n</body>\n</html>\n' % CSS_V)
+    out = (head + HEADER + '\n<nav aria-label="التنقل الرئيسي">' + nav + "</nav>\n" + NOTE + (AD_B320 if REAL else '<div class="ads">مساحة إعلان (نموذج)</div>\n')
+           + '<main class="view on">\n' + body + "\n</main>\n" + (AD_B300 if REAL else '') + FOOTER + '</div>\n'
+           + (AD_SOCIAL if REAL else '') + '<script src="/assets/app.js?v=%s" defer></script>\n</body>\n</html>\n' % CSS_V)
     fn = os.path.join(OUT, path.strip("/"), "index.html") if path != "/" else os.path.join(OUT, "index.html")
     os.makedirs(os.path.dirname(fn), exist_ok=True)
     with open(fn, "w", encoding="utf-8") as f: f.write(out)
