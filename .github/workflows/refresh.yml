@@ -28,7 +28,7 @@ jobs:
         run: python3 real_data.py
       - name: Build site
         run: |
-          KORA_REAL=1 KORA_BASE_URL=https://kora-simo-ma.github.io python3 build.py
+          KORA_REAL=1 KORA_NOINDEX=0 KORA_BASE_URL=https://kora-simo-ma.github.io python3 build.py
           python3 check.py
       - uses: actions/upload-pages-artifact@v3
         with:
