@@ -139,7 +139,7 @@ def page(path, title, desc, body, active=None, ld=None, typ="website", index=Tru
         '<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
         '<title>%s</title>\n<meta name="description" content="%s">\n<meta name="theme-color" content="#0b1f3a">\n'
-        '<meta name="robots" content="%s">\n<link rel="icon" href="%s">\n<link rel="canonical" href="%s">\n'
+        '<meta name="robots" content="%s">\n<link rel="icon" href="%s">\n<link rel="manifest" href="/manifest.webmanifest">\n<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">\n<link rel="canonical" href="%s">\n'
         '<meta property="og:site_name" content="%s">\n<meta property="og:type" content="%s">\n<meta property="og:locale" content="ar_AR">\n'
         '<meta property="og:title" content="%s">\n<meta property="og:description" content="%s">\n<meta property="og:url" content="%s">\n'
         '<meta property="og:image" content="%s/assets/img/og.png">\n<meta name="twitter:card" content="summary_large_image">\n'
@@ -567,6 +567,42 @@ def build_all():
     INDEXNOW_KEY = "322611d2c6dbd709a989f1038e955845"
     with open(os.path.join(OUT, INDEXNOW_KEY + ".txt"), "w", encoding="utf-8") as f: f.write(INDEXNOW_KEY)
     with open(os.path.join(OUT, "google1ce934097ce9ef99.html"), "w", encoding="utf-8") as f: f.write("google-site-verification: google1ce934097ce9ef99.html")
+    # ---- PWA: manifest, service worker, offline page
+    with open(os.path.join(OUT, "manifest.webmanifest"), "w", encoding="utf-8") as f:
+        json.dump({"name": "Kora كورة", "short_name": "Kora", "description": "نتائج ومواعيد وقنوات مباريات اليوم", "lang": "ar", "dir": "rtl",
+                   "start_url": "/?utm_source=app", "scope": "/", "id": "/", "display": "standalone", "orientation": "portrait",
+                   "background_color": "#0b1f3a", "theme_color": "#0b1f3a",
+                   "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+                             {"src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+                             {"src": "/assets/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]},
+                  f, ensure_ascii=False, indent=1)
+    with open(os.path.join(OUT, "offline.html"), "w", encoding="utf-8") as f:
+        f.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+                '<meta name="robots" content="noindex"><meta name="theme-color" content="#0b1f3a"><title>Kora كورة</title>'
+                '<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0b1f3a;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:24px}'
+                'h1{color:#ff8a00;font-size:42px;margin:0 0 12px}p{font-size:18px;color:#cfe0f5;margin:0 0 24px}button{background:#ff8a00;color:#0b1f3a;border:0;border-radius:28px;padding:14px 34px;font-size:18px;font-weight:700}</style></head>'
+                '<body><h1>Kora كورة</h1><p>ما كاينش اتصال بالإنترنت. تأكد من الاتصال وعاود.</p><button onclick="location.reload()">إعادة المحاولة</button></body></html>')
+    with open(os.path.join(OUT, "sw.js"), "w", encoding="utf-8") as f:
+        f.write("""// Kora service worker: network first for pages (scores stay live), cache for static assets, offline fallback.
+const V = 'kora-%s';
+const STATIC = ['/offline.html', '/assets/style.css', '/assets/app.js', '/assets/img/icon-192.png'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(STATIC)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== 'GET' || u.origin !== location.origin) return;
+  if (r.mode === 'navigate') {
+    e.respondWith(fetch(r).catch(() => caches.match(r).then(m => m || caches.match('/offline.html'))));
+    return;
+  }
+  if (u.pathname.startsWith('/assets/')) {
+    e.respondWith(caches.open(V).then(c => c.match(r).then(m => {
+      const f = fetch(r).then(n => { if (n.ok) c.put(r, n.clone()); return n; }).catch(() => m);
+      return m || f;
+    })));
+  }
+});
+""" % BUILD_ISO.replace("-", "").replace(":", "")[:12])
     hdr = "/*\n  X-Robots-Tag: noindex, nofollow\n" if NOINDEX else ""
     hdr += "/assets/*\n  Cache-Control: public, max-age=604800\n"
     with open(os.path.join(OUT, "_headers"), "w", encoding="utf-8") as f: f.write(hdr)
