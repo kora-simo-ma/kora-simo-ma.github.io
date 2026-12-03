@@ -42,6 +42,19 @@ def _get(path, q):
         except Exception as e:
             err = e; time.sleep(1.5)
     raise err
+def fetch_logo(i):
+    """Team logo from 365scores' image CDN, downloaded at build time (identification use). Returns True when a real logo exists."""
+    d = os.path.join(CACHE, "logos"); os.makedirs(d, exist_ok=True)
+    fp, none = os.path.join(d, "t%d.png" % i), os.path.join(d, "t%d.none" % i)
+    if os.path.exists(fp): return True
+    if os.path.exists(none) and time.time() - os.path.getmtime(none) < 7 * 86400: return False
+    try:
+        u = "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:good/Competitors/%d" % i
+        data = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=20).read()
+        if len(data) > 200 and data[:4] == b"\x89PNG":
+            open(fp, "wb").write(data); time.sleep(0.05); return True
+    except Exception: pass
+    open(none, "w").close(); return False
 def norm(s): return re.sub(r"[^a-z0-9 ]", "", unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()).strip()
 def badge(en, sym):
     if sym and 1 < len(sym) <= 3: return sym.upper()
@@ -162,7 +175,7 @@ def main():
     other = []
     allm = {}
     def team_entry(i):
-        a, e = nm(i); return {"a": a, "n": e, "b": badge(e, names.get(i, {}).get("sym")), "i": old_logo.get(norm(e))}
+        a, e = nm(i); return {"a": a, "n": e, "b": badge(e, names.get(i, {}).get("sym")), "i": old_logo.get(norm(e)), "c": i if fetch_logo(i) else None}
     seen = set()
     for li, L in enumerate(leagues):
         teams = [] if L["en"] == "Champions League" else [team_entry(i) for i in L["order"]]

@@ -54,7 +54,7 @@ def abs_url(p):  return BASE_URL + p
 TEAMS = {}                      # arabic name -> team dict
 for gi, g in enumerate(LEAGUES):
     for c in g["teams"]:
-        t = dict(a=c["a"], n=c["n"], b=c["b"], i=c["i"], league=gi, slug=slug(c["n"]))
+        t = dict(a=c["a"], n=c["n"], b=c["b"], i=c["i"], c=c.get("c"), league=gi, slug=slug(c["n"]))
         TEAMS[c["a"]] = t
 # matches: logo index per side, league
 MATCH_LOGO = {}
@@ -67,9 +67,11 @@ for m in MATCHES:                                       # teams only seen in mat
 for a, t in TEAMS.items():
     if t["i"] is None and a in MATCH_LOGO: t["i"] = MATCH_LOGO[a]
 ph_written = {}
+REMOTE_LOGOS = set()
 def logo(t):
     """URL of a team's logo; teams without one get a generated badge file."""
     if t["i"] is not None and t["i"] in LOGO_FILE: return "/assets/logos/" + LOGO_FILE[t["i"]]
+    if t.get("c"): fn = "t%d.png" % t["c"]; REMOTE_LOGOS.add(fn); return "/assets/logos/" + fn
     fn = "badge-%s.svg" % slug(t["b"]); ph_written[fn] = t["b"]; return "/assets/logos/" + fn
 def badge_svg(b):
     fs = 11 if len(b) > 2 else 12
@@ -113,7 +115,7 @@ NOTE, FOOTER = rd("src/partials/note.html"), rd("src/partials/footer.html")
 if REAL:
     NOTE = '<div class="note">النتائج والمواعيد والترتيب والتشكيلات والبطاقات حقيقية من مصادر غير رسمية وقد تتأخر أو تحتوي أخطاء. الأخبار واللاعبون والتنس والصور والمنتديات ما زالت نماذج. الشعارات ملك لأصحابها وتظهر للتعريف فقط. القناة المكتوبة "معتادة" ليست تأكيداً للنقل.</div>'
     FOOTER = ('<footer>Kora · كورة · نسخة تجريبية<br><span class="disc">مصادر البيانات: 365Scores وBSD (bzzoiro.com)، وهي مصادر غير رسمية ولا ترتبط بأي دوري أو اتحاد أو ناقل. '
-              'الشعارات والأسماء ملك لأصحابها وتُستخدم للتعريف فقط. لا يوجد بث للمباريات في هذا الموقع.</span></footer>\n')
+              'الشعارات والأسماء ملك لأصحابها وتُستخدم للتعريف فقط. لا يوجد بث للمباريات في هذا الموقع.<br>آخر تحديث للبيانات: %s (توقيت المغرب)</span></footer>\n' % DATA.get("generated", "")[:16].replace("T", " "))
 DEMO_PHRASES = ["(بيانات تجريبية)", " · بيانات وهمية", "موسم تجريبي", "(نموذج)"]
 REAL_PREFIX = ("/match/", "/league/", "/team/", "/matches/", "/today/", "/tomorrow/", "/yesterday/", "/now/", "/competitions/", "/teams/", "/")
 NAV = [("/", "الرئيسية", "home"), ("/news/", "أخبار", "news"), ("/competitions/", "مسابقات", "competitions"), ("/teams/", "فرق", "teams"),
@@ -415,6 +417,10 @@ def build_all():
     os.replace(os.path.join(OUT, "404-tmp/index.html"), os.path.join(OUT, "404.html")); os.rmdir(os.path.join(OUT, "404-tmp"))
     PAGES.pop()
 
+    # ---- real team logos downloaded by real_data.py (365scores image CDN)
+    for fn in REMOTE_LOGOS:
+        src = os.path.join(ROOT, ".cache/logos", fn)
+        if os.path.exists(src): shutil.copy(src, os.path.join(OUT, "assets/logos", fn))
     # ---- logos for teams without one
     for fn, b in ph_written.items():
         with open(os.path.join(OUT, "assets/logos", fn), "w", encoding="utf-8") as f: f.write(badge_svg(b))

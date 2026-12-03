@@ -21,7 +21,7 @@ jobs:
           key: kora-cache-${{ github.run_id }}
           restore-keys: kora-cache-
       - name: Drop old cache entries
-        run: mkdir -p .cache && find .cache -type f -mmin +1440 -delete
+        run: mkdir -p .cache && find .cache -maxdepth 1 -type f -mmin +1440 -delete
       - name: Fetch data (scores every 15 min, tables/line-ups/channels every 60 min via cache TTL)
         env:
           BSD_TOKEN: ${{ secrets.BSD_TOKEN }}
