@@ -1,0 +1,968 @@
+{
+ "leagues": [
+  {
+   "ar": "دوري أبطال أوروبا",
+   "en": "Champions League",
+   "logo": 0,
+   "teams": [],
+   "standings": "<tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له-عليه</th><th>نقاط</th></tr><tr class=\"top4\"><td>1</td><td class=\"n\"><img data-u=\"2\" alt=\"\">بايرن ميونخ</td><td>13</td><td>11</td><td>0</td><td>2</td><td>24-16</td><td class=\"pts\">33</td></tr><tr class=\"top4\"><td>2</td><td class=\"n\"><img data-u=\"1\" alt=\"\">ريال مدريد</td><td>12</td><td>7</td><td>5</td><td>0</td><td>21-16</td><td class=\"pts\">26</td></tr><tr><td>3</td><td class=\"n\"><img data-u=\"3\" alt=\"\">برشلونة</td><td>9</td><td>8</td><td>0</td><td>1</td><td>15-5</td><td class=\"pts\">24</td></tr><tr><td>4</td><td class=\"n\"><img data-u=\"5\" alt=\"\">ليفربول</td><td>8</td><td>7</td><td>0</td><td>1</td><td>10-15</td><td class=\"pts\">21</td></tr><tr><td>5</td><td class=\"n\"><img data-u=\"16\" alt=\"\">إنتر ميلان</td><td>9</td><td>6</td><td>2</td><td>1</td><td>15-16</td><td class=\"pts\">20</td></tr><tr><td>6</td><td class=\"n\"><img data-u=\"4\" alt=\"\">مانشستر سيتي</td><td>10</td><td>6</td><td>1</td><td>3</td><td>22-12</td><td class=\"pts\">19</td></tr>"
+  },
+  {
+   "ar": "الدوري الإنجليزي",
+   "en": "Premier League",
+   "logo": 7,
+   "teams": [
+    {
+     "a": "أرسنال",
+     "n": "Arsenal",
+     "b": "ARS",
+     "i": 8
+    },
+    {
+     "a": "أستون فيلا",
+     "n": "Aston Villa",
+     "b": "AVL",
+     "i": null
+    },
+    {
+     "a": "بورنموث",
+     "n": "Bournemouth",
+     "b": "BOU",
+     "i": null
+    },
+    {
+     "a": "برينتفورد",
+     "n": "Brentford",
+     "b": "BRE",
+     "i": null
+    },
+    {
+     "a": "برايتون",
+     "n": "Brighton",
+     "b": "BHA",
+     "i": null
+    },
+    {
+     "a": "بيرنلي",
+     "n": "Burnley",
+     "b": "BUR",
+     "i": null
+    },
+    {
+     "a": "تشيلسي",
+     "n": "Chelsea",
+     "b": "CHE",
+     "i": 9
+    },
+    {
+     "a": "كريستال بالاس",
+     "n": "Crystal Palace",
+     "b": "CRY",
+     "i": null
+    },
+    {
+     "a": "إيفرتون",
+     "n": "Everton",
+     "b": "EVE",
+     "i": null
+    },
+    {
+     "a": "فولهام",
+     "n": "Fulham",
+     "b": "FUL",
+     "i": null
+    },
+    {
+     "a": "ليدز يونايتد",
+     "n": "Leeds United",
+     "b": "LEE",
+     "i": null
+    },
+    {
+     "a": "ليفربول",
+     "n": "Liverpool",
+     "b": "LIV",
+     "i": 5
+    },
+    {
+     "a": "مانشستر سيتي",
+     "n": "Manchester City",
+     "b": "MCI",
+     "i": 4
+    },
+    {
+     "a": "مانشستر يونايتد",
+     "n": "Manchester United",
+     "b": "MUN",
+     "i": 10
+    },
+    {
+     "a": "نيوكاسل يونايتد",
+     "n": "Newcastle United",
+     "b": "NEW",
+     "i": null
+    },
+    {
+     "a": "نوتينغهام فورست",
+     "n": "Nottingham Forest",
+     "b": "NFO",
+     "i": null
+    },
+    {
+     "a": "سندرلاند",
+     "n": "Sunderland",
+     "b": "SUN",
+     "i": null
+    },
+    {
+     "a": "توتنهام",
+     "n": "Tottenham",
+     "b": "TOT",
+     "i": 11
+    },
+    {
+     "a": "وست هام",
+     "n": "West Ham",
+     "b": "WHU",
+     "i": null
+    },
+    {
+     "a": "وولفرهامبتون",
+     "n": "Wolves",
+     "b": "WOL",
+     "i": null
+    }
+   ],
+   "standings": "<tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له-عليه</th><th>نقاط</th></tr><tr class=\"top4\"><td>1</td><td class=\"n\"><img data-u=\"4\" alt=\"\">مانشستر سيتي</td><td>14</td><td>12</td><td>0</td><td>2</td><td>25-16</td><td class=\"pts\">36</td></tr><tr class=\"top4\"><td>2</td><td class=\"n\"><img data-u=\"5\" alt=\"\">ليفربول</td><td>12</td><td>10</td><td>2</td><td>0</td><td>21-9</td><td class=\"pts\">32</td></tr><tr><td>3</td><td class=\"n\"><img data-u=\"10\" alt=\"\">مانشستر يونايتد</td><td>9</td><td>8</td><td>1</td><td>0</td><td>27-12</td><td class=\"pts\">25</td></tr><tr><td>4</td><td class=\"n\"><img data-u=\"11\" alt=\"\">توتنهام</td><td>14</td><td>3</td><td>4</td><td>7</td><td>25-16</td><td class=\"pts\">13</td></tr><tr><td>5</td><td class=\"n\"><img data-u=\"8\" alt=\"\">أرسنال</td><td>10</td><td>3</td><td>0</td><td>7</td><td>14-14</td><td class=\"pts\">9</td></tr>"
+  },
+  {
+   "ar": "الدوري الإسباني",
+   "en": "La Liga",
+   "logo": 12,
+   "teams": [
+    {
+     "a": "ديبورتيفو ألافيس",
+     "n": "Alavés",
+     "b": "ALA",
+     "i": null
+    },
+    {
+     "a": "أتلتيك بلباو",
+     "n": "Athletic Club",
+     "b": "ATH",
+     "i": null
+    },
+    {
+     "a": "أتلتيكو مدريد",
+     "n": "Atlético Madrid",
+     "b": "ATM",
+     "i": 13
+    },
+    {
+     "a": "برشلونة",
+     "n": "Barcelona",
+     "b": "BAR",
+     "i": 3
+    },
+    {
+     "a": "سيلتا فيغو",
+     "n": "Celta Vigo",
+     "b": "CEL",
+     "i": null
+    },
+    {
+     "a": "إلتشي",
+     "n": "Elche",
+     "b": "ELC",
+     "i": null
+    },
+    {
+     "a": "إسبانيول",
+     "n": "Espanyol",
+     "b": "ESP",
+     "i": null
+    },
+    {
+     "a": "خيتافي",
+     "n": "Getafe",
+     "b": "GET",
+     "i": null
+    },
+    {
+     "a": "جيرونا",
+     "n": "Girona",
+     "b": "GIR",
+     "i": null
+    },
+    {
+     "a": "ليفانتي",
+     "n": "Levante",
+     "b": "LEV",
+     "i": null
+    },
+    {
+     "a": "ريال مايوركا",
+     "n": "Mallorca",
+     "b": "MLL",
+     "i": null
+    },
+    {
+     "a": "أوساسونا",
+     "n": "Osasuna",
+     "b": "OSA",
+     "i": null
+    },
+    {
+     "a": "ريال أوفييدو",
+     "n": "Real Oviedo",
+     "b": "OVI",
+     "i": null
+    },
+    {
+     "a": "رايو فايكانو",
+     "n": "Rayo Vallecano",
+     "b": "RAY",
+     "i": null
+    },
+    {
+     "a": "ريال بيتيس",
+     "n": "Real Betis",
+     "b": "BET",
+     "i": null
+    },
+    {
+     "a": "ريال مدريد",
+     "n": "Real Madrid",
+     "b": "RMA",
+     "i": 1
+    },
+    {
+     "a": "ريال سوسيداد",
+     "n": "Real Sociedad",
+     "b": "RSO",
+     "i": null
+    },
+    {
+     "a": "إشبيلية",
+     "n": "Sevilla",
+     "b": "SEV",
+     "i": 14
+    },
+    {
+     "a": "فالنسيا",
+     "n": "Valencia",
+     "b": "VAL",
+     "i": null
+    },
+    {
+     "a": "فياريال",
+     "n": "Villarreal",
+     "b": "VIL",
+     "i": null
+    }
+   ],
+   "standings": "<tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له-عليه</th><th>نقاط</th></tr><tr class=\"top4\"><td>1</td><td class=\"n\"><img data-u=\"3\" alt=\"\">برشلونة</td><td>14</td><td>11</td><td>0</td><td>3</td><td>21-13</td><td class=\"pts\">33</td></tr><tr class=\"top4\"><td>2</td><td class=\"n\"><img data-u=\"14\" alt=\"\">إشبيلية</td><td>11</td><td>9</td><td>0</td><td>2</td><td>17-5</td><td class=\"pts\">27</td></tr><tr><td>3</td><td class=\"n\"><img data-u=\"13\" alt=\"\">أتلتيكو مدريد</td><td>8</td><td>7</td><td>0</td><td>1</td><td>11-5</td><td class=\"pts\">21</td></tr><tr><td>4</td><td class=\"n\"><img data-u=\"1\" alt=\"\">ريال مدريد</td><td>10</td><td>4</td><td>3</td><td>3</td><td>11-5</td><td class=\"pts\">15</td></tr>"
+  },
+  {
+   "ar": "الدوري الإيطالي",
+   "en": "Serie A",
+   "logo": 15,
+   "teams": [
+    {
+     "a": "أتالانتا",
+     "n": "Atalanta",
+     "b": "ATA",
+     "i": null
+    },
+    {
+     "a": "بولونيا",
+     "n": "Bologna",
+     "b": "BOL",
+     "i": null
+    },
+    {
+     "a": "كالياري",
+     "n": "Cagliari",
+     "b": "CAG",
+     "i": null
+    },
+    {
+     "a": "كومو",
+     "n": "Como",
+     "b": "COM",
+     "i": null
+    },
+    {
+     "a": "كريمونيزي",
+     "n": "Cremonese",
+     "b": "CRE",
+     "i": null
+    },
+    {
+     "a": "فيورنتينا",
+     "n": "Fiorentina",
+     "b": "FIO",
+     "i": null
+    },
+    {
+     "a": "جنوى",
+     "n": "Genoa",
+     "b": "GEN",
+     "i": null
+    },
+    {
+     "a": "هيلاس فيرونا",
+     "n": "Hellas Verona",
+     "b": "VER",
+     "i": null
+    },
+    {
+     "a": "إنتر ميلان",
+     "n": "Inter Milan",
+     "b": "INT",
+     "i": 16
+    },
+    {
+     "a": "يوفنتوس",
+     "n": "Juventus",
+     "b": "JUV",
+     "i": 6
+    },
+    {
+     "a": "لاتسيو",
+     "n": "Lazio",
+     "b": "LAZ",
+     "i": null
+    },
+    {
+     "a": "ليتشي",
+     "n": "Lecce",
+     "b": "LEC",
+     "i": null
+    },
+    {
+     "a": "ميلان",
+     "n": "AC Milan",
+     "b": "MIL",
+     "i": 17
+    },
+    {
+     "a": "نابولي",
+     "n": "Napoli",
+     "b": "NAP",
+     "i": null
+    },
+    {
+     "a": "بارما",
+     "n": "Parma",
+     "b": "PAR",
+     "i": null
+    },
+    {
+     "a": "بيزا",
+     "n": "Pisa",
+     "b": "PIS",
+     "i": null
+    },
+    {
+     "a": "روما",
+     "n": "Roma",
+     "b": "ROM",
+     "i": null
+    },
+    {
+     "a": "ساسولو",
+     "n": "Sassuolo",
+     "b": "SAS",
+     "i": null
+    },
+    {
+     "a": "تورينو",
+     "n": "Torino",
+     "b": "TOR",
+     "i": null
+    },
+    {
+     "a": "أودينيزي",
+     "n": "Udinese",
+     "b": "UDI",
+     "i": null
+    }
+   ],
+   "standings": "<tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له-عليه</th><th>نقاط</th></tr><tr class=\"top4\"><td>1</td><td class=\"n\"><img data-u=\"17\" alt=\"\">ميلان</td><td>14</td><td>11</td><td>1</td><td>2</td><td>22-14</td><td class=\"pts\">34</td></tr><tr class=\"top4\"><td>2</td><td class=\"n\"><img data-u=\"6\" alt=\"\">يوفنتوس</td><td>9</td><td>5</td><td>3</td><td>1</td><td>14-7</td><td class=\"pts\">18</td></tr><tr><td>3</td><td class=\"n\"><img data-u=\"16\" alt=\"\">إنتر ميلان</td><td>13</td><td>3</td><td>1</td><td>9</td><td>14-7</td><td class=\"pts\">10</td></tr>"
+  },
+  {
+   "ar": "الدوري الألماني",
+   "en": "Bundesliga",
+   "logo": 18,
+   "teams": [
+    {
+     "a": "أوغسبورغ",
+     "n": "Augsburg",
+     "b": "AUG",
+     "i": null
+    },
+    {
+     "a": "أونيون برلين",
+     "n": "Union Berlin",
+     "b": "UNB",
+     "i": null
+    },
+    {
+     "a": "فيردر بريمن",
+     "n": "Werder Bremen",
+     "b": "SVW",
+     "i": null
+    },
+    {
+     "a": "بوروسيا دورتموند",
+     "n": "Borussia Dortmund",
+     "b": "BVB",
+     "i": 19
+    },
+    {
+     "a": "آينتراخت فرانكفورت",
+     "n": "Eintracht Frankfurt",
+     "b": "SGE",
+     "i": null
+    },
+    {
+     "a": "فرايبورغ",
+     "n": "Freiburg",
+     "b": "SCF",
+     "i": null
+    },
+    {
+     "a": "هامبورغ",
+     "n": "Hamburg",
+     "b": "HSV",
+     "i": null
+    },
+    {
+     "a": "هايدنهايم",
+     "n": "Heidenheim",
+     "b": "HDH",
+     "i": null
+    },
+    {
+     "a": "هوفنهايم",
+     "n": "Hoffenheim",
+     "b": "TSG",
+     "i": null
+    },
+    {
+     "a": "كولن",
+     "n": "Köln",
+     "b": "KOE",
+     "i": null
+    },
+    {
+     "a": "لايبزيغ",
+     "n": "RB Leipzig",
+     "b": "RBL",
+     "i": null
+    },
+    {
+     "a": "باير ليفركوزن",
+     "n": "Bayer Leverkusen",
+     "b": "B04",
+     "i": null
+    },
+    {
+     "a": "بوروسيا مونشنغلادباخ",
+     "n": "Borussia Mönchengladbach",
+     "b": "BMG",
+     "i": null
+    },
+    {
+     "a": "ماينز",
+     "n": "Mainz",
+     "b": "M05",
+     "i": null
+    },
+    {
+     "a": "بايرن ميونخ",
+     "n": "Bayern Munich",
+     "b": "FCB",
+     "i": 2
+    },
+    {
+     "a": "سانت باولي",
+     "n": "St. Pauli",
+     "b": "STP",
+     "i": null
+    },
+    {
+     "a": "شتوتغارت",
+     "n": "Stuttgart",
+     "b": "VFB",
+     "i": null
+    },
+    {
+     "a": "فولفسبورغ",
+     "n": "Wolfsburg",
+     "b": "WOB",
+     "i": null
+    },
+    {
+     "a": "شالكه",
+     "n": "Schalke 04",
+     "b": "S04",
+     "i": 20
+    }
+   ],
+   "standings": "<tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له-عليه</th><th>نقاط</th></tr><tr class=\"top4\"><td>1</td><td class=\"n\"><img data-u=\"19\" alt=\"\">بوروسيا دورتموند</td><td>14</td><td>13</td><td>0</td><td>1</td><td>20-12</td><td class=\"pts\">39</td></tr><tr class=\"top4\"><td>2</td><td class=\"n\"><img data-u=\"2\" alt=\"\">بايرن ميونخ</td><td>11</td><td>8</td><td>2</td><td>1</td><td>14-6</td><td class=\"pts\">26</td></tr><tr><td>3</td><td class=\"n\"><img data-u=\"20\" alt=\"\">شالكه</td><td>11</td><td>4</td><td>5</td><td>2</td><td>27-13</td><td class=\"pts\">17</td></tr>"
+  },
+  {
+   "ar": "الدوري الفرنسي",
+   "en": "Ligue 1",
+   "logo": 26,
+   "teams": [
+    {
+     "a": "أنجيه",
+     "n": "Angers",
+     "b": "ANG",
+     "i": null
+    },
+    {
+     "a": "أوكسير",
+     "n": "Auxerre",
+     "b": "AUX",
+     "i": null
+    },
+    {
+     "a": "بريست",
+     "n": "Brest",
+     "b": "BRE",
+     "i": null
+    },
+    {
+     "a": "لو هافر",
+     "n": "Le Havre",
+     "b": "HAC",
+     "i": null
+    },
+    {
+     "a": "لانس",
+     "n": "Lens",
+     "b": "RCL",
+     "i": null
+    },
+    {
+     "a": "ليل",
+     "n": "Lille",
+     "b": "LIL",
+     "i": null
+    },
+    {
+     "a": "لوريان",
+     "n": "Lorient",
+     "b": "LOR",
+     "i": null
+    },
+    {
+     "a": "ليون",
+     "n": "Lyon",
+     "b": "OL",
+     "i": 30
+    },
+    {
+     "a": "مارسيليا",
+     "n": "Marseille",
+     "b": "OM",
+     "i": 28
+    },
+    {
+     "a": "ميتز",
+     "n": "Metz",
+     "b": "MET",
+     "i": null
+    },
+    {
+     "a": "موناكو",
+     "n": "Monaco",
+     "b": "ASM",
+     "i": 29
+    },
+    {
+     "a": "نانت",
+     "n": "Nantes",
+     "b": "NAN",
+     "i": null
+    },
+    {
+     "a": "نيس",
+     "n": "Nice",
+     "b": "NIC",
+     "i": null
+    },
+    {
+     "a": "باريس إف سي",
+     "n": "Paris FC",
+     "b": "PFC",
+     "i": null
+    },
+    {
+     "a": "باريس سان جيرمان",
+     "n": "Paris Saint-Germain",
+     "b": "PSG",
+     "i": 27
+    },
+    {
+     "a": "رين",
+     "n": "Rennes",
+     "b": "REN",
+     "i": null
+    },
+    {
+     "a": "ستراسبورغ",
+     "n": "Strasbourg",
+     "b": "RCS",
+     "i": null
+    },
+    {
+     "a": "تولوز",
+     "n": "Toulouse",
+     "b": "TFC",
+     "i": null
+    }
+   ],
+   "standings": "<tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له-عليه</th><th>نقاط</th></tr><tr class=\"top4\"><td>1</td><td class=\"n\"><img data-u=\"27\" alt=\"\">باريس سان جيرمان</td><td>14</td><td>11</td><td>2</td><td>1</td><td>32-10</td><td class=\"pts\">35</td></tr><tr class=\"top4\"><td>2</td><td class=\"n\"><img data-u=\"28\" alt=\"\">مارسيليا</td><td>14</td><td>9</td><td>2</td><td>3</td><td>24-14</td><td class=\"pts\">29</td></tr><tr><td>3</td><td class=\"n\"><img data-u=\"29\" alt=\"\">موناكو</td><td>14</td><td>8</td><td>3</td><td>3</td><td>22-15</td><td class=\"pts\">27</td></tr><tr><td>4</td><td class=\"n\"><img data-u=\"30\" alt=\"\">ليون</td><td>14</td><td>6</td><td>4</td><td>4</td><td>19-16</td><td class=\"pts\">22</td></tr>"
+  },
+  {
+   "ar": "الدوري المغربي (البطولة)",
+   "en": "Botola Pro",
+   "logo": 21,
+   "teams": [
+    {
+     "a": "الوداد",
+     "n": "Wydad AC",
+     "b": "WAC",
+     "i": 22
+    },
+    {
+     "a": "الرجاء",
+     "n": "Raja CA",
+     "b": "RCA",
+     "i": 23
+    },
+    {
+     "a": "الجيش الملكي",
+     "n": "AS FAR",
+     "b": "FAR",
+     "i": 24
+    },
+    {
+     "a": "نهضة بركان",
+     "n": "RS Berkane",
+     "b": "RSB",
+     "i": 25
+    }
+   ],
+   "standings": "<tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له-عليه</th><th>نقاط</th></tr><tr class=\"top4\"><td>1</td><td class=\"n\"><img data-u=\"22\" alt=\"\">الوداد</td><td>12</td><td>3</td><td>6</td><td>3</td><td>25-13</td><td class=\"pts\">15</td></tr><tr class=\"top4\"><td>2</td><td class=\"n\"><img data-u=\"24\" alt=\"\">الجيش الملكي</td><td>8</td><td>4</td><td>3</td><td>1</td><td>25-8</td><td class=\"pts\">15</td></tr><tr><td>3</td><td class=\"n\"><img data-u=\"25\" alt=\"\">نهضة بركان</td><td>13</td><td>5</td><td>0</td><td>8</td><td>26-11</td><td class=\"pts\">15</td></tr><tr><td>4</td><td class=\"n\"><img data-u=\"23\" alt=\"\">الرجاء</td><td>10</td><td>3</td><td>3</td><td>4</td><td>21-4</td><td class=\"pts\">12</td></tr>"
+  },
+  {
+   "ar": "الدوري السعودي",
+   "en": "Saudi Pro League",
+   "logo": 31,
+   "teams": [
+    {
+     "a": "الهلال",
+     "n": "Al Hilal",
+     "b": "HIL",
+     "i": 32
+    },
+    {
+     "a": "النصر",
+     "n": "Al Nassr",
+     "b": "NSR",
+     "i": 33
+    },
+    {
+     "a": "الاتحاد",
+     "n": "Al Ittihad",
+     "b": "ITT",
+     "i": 34
+    },
+    {
+     "a": "الأهلي",
+     "n": "Al Ahli",
+     "b": "AHL",
+     "i": 35
+    }
+   ],
+   "standings": "<tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له-عليه</th><th>نقاط</th></tr><tr class=\"top4\"><td>1</td><td class=\"n\"><img data-u=\"32\" alt=\"\">الهلال</td><td>13</td><td>11</td><td>2</td><td>0</td><td>35-9</td><td class=\"pts\">35</td></tr><tr class=\"top4\"><td>2</td><td class=\"n\"><img data-u=\"33\" alt=\"\">النصر</td><td>13</td><td>10</td><td>1</td><td>2</td><td>30-12</td><td class=\"pts\">31</td></tr><tr><td>3</td><td class=\"n\"><img data-u=\"34\" alt=\"\">الاتحاد</td><td>13</td><td>8</td><td>2</td><td>3</td><td>24-15</td><td class=\"pts\">26</td></tr><tr><td>4</td><td class=\"n\"><img data-u=\"35\" alt=\"\">الأهلي</td><td>13</td><td>7</td><td>3</td><td>3</td><td>21-14</td><td class=\"pts\">24</td></tr>"
+  },
+  {
+   "ar": "الدوري الإماراتي",
+   "en": "UAE Pro League",
+   "logo": 36,
+   "teams": [
+    {
+     "a": "العين",
+     "n": "Al Ain",
+     "b": "AIN",
+     "i": 37
+    },
+    {
+     "a": "شباب الأهلي",
+     "n": "Shabab Al Ahli",
+     "b": "SHA",
+     "i": 38
+    },
+    {
+     "a": "الوصل",
+     "n": "Al Wasl",
+     "b": "WSL",
+     "i": 39
+    }
+   ],
+   "standings": "<tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له-عليه</th><th>نقاط</th></tr><tr class=\"top4\"><td>1</td><td class=\"n\"><img data-u=\"37\" alt=\"\">العين</td><td>12</td><td>9</td><td>2</td><td>1</td><td>24-10</td><td class=\"pts\">29</td></tr><tr class=\"top4\"><td>2</td><td class=\"n\"><img data-u=\"38\" alt=\"\">شباب الأهلي</td><td>12</td><td>8</td><td>2</td><td>2</td><td>21-11</td><td class=\"pts\">26</td></tr><tr><td>3</td><td class=\"n\"><img data-u=\"39\" alt=\"\">الوصل</td><td>12</td><td>6</td><td>3</td><td>3</td><td>17-12</td><td class=\"pts\">21</td></tr>"
+  },
+  {
+   "ar": "الدوري الأرجنتيني",
+   "en": "Argentine Primera",
+   "logo": 40,
+   "teams": [
+    {
+     "a": "بوكا جونيورز",
+     "n": "Boca Juniors",
+     "b": "BOC",
+     "i": 41
+    },
+    {
+     "a": "ريفر بلايت",
+     "n": "River Plate",
+     "b": "RIV",
+     "i": 42
+    }
+   ],
+   "standings": "<tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له-عليه</th><th>نقاط</th></tr><tr class=\"top4\"><td>1</td><td class=\"n\"><img data-u=\"41\" alt=\"\">بوكا جونيورز</td><td>15</td><td>9</td><td>4</td><td>2</td><td>21-10</td><td class=\"pts\">31</td></tr><tr class=\"top4\"><td>2</td><td class=\"n\"><img data-u=\"42\" alt=\"\">ريفر بلايت</td><td>15</td><td>8</td><td>5</td><td>2</td><td>20-11</td><td class=\"pts\">29</td></tr>"
+  }
+ ],
+ "matches": [
+  {
+   "id": 1,
+   "league": 0,
+   "home": "ريال مدريد",
+   "away": "بايرن ميونخ",
+   "hl": 1,
+   "al": 2,
+   "status": "soon",
+   "day": 0,
+   "time": "20:30",
+   "minute": 0,
+   "score": [],
+   "channel": "قناة نموذجية 1"
+  },
+  {
+   "id": 2,
+   "league": 0,
+   "home": "برشلونة",
+   "away": "مانشستر سيتي",
+   "hl": 3,
+   "al": 4,
+   "status": "done",
+   "day": 0,
+   "time": "20:00",
+   "minute": 90,
+   "score": [
+    "3",
+    "2"
+   ],
+   "channel": "قناة نموذجية 2"
+  },
+  {
+   "id": 3,
+   "league": 0,
+   "home": "ليفربول",
+   "away": "يوفنتوس",
+   "hl": 5,
+   "al": 6,
+   "status": "soon",
+   "day": 1,
+   "time": "21:00",
+   "minute": 0,
+   "score": [],
+   "channel": "قناة نموذجية 1"
+  },
+  {
+   "id": 4,
+   "league": 1,
+   "home": "أرسنال",
+   "away": "تشيلسي",
+   "hl": 8,
+   "al": 9,
+   "status": "done",
+   "day": -1,
+   "time": "19:45",
+   "minute": 90,
+   "score": [
+    "2",
+    "0"
+   ],
+   "channel": "قناة نموذجية 3"
+  },
+  {
+   "id": 5,
+   "league": 1,
+   "home": "مانشستر يونايتد",
+   "away": "توتنهام",
+   "hl": 10,
+   "al": 11,
+   "status": "soon",
+   "day": 0,
+   "time": "18:30",
+   "minute": 0,
+   "score": [],
+   "channel": "قناة نموذجية 3"
+  },
+  {
+   "id": 6,
+   "league": 2,
+   "home": "أتلتيكو مدريد",
+   "away": "إشبيلية",
+   "hl": 13,
+   "al": 14,
+   "status": "live",
+   "day": 0,
+   "time": "20:00",
+   "minute": 55,
+   "score": [
+    "1",
+    "1"
+   ],
+   "channel": "قناة نموذجية 2"
+  },
+  {
+   "id": 7,
+   "league": 3,
+   "home": "إنتر ميلان",
+   "away": "ميلان",
+   "hl": 16,
+   "al": 17,
+   "status": "soon",
+   "day": 1,
+   "time": "19:45",
+   "minute": 0,
+   "score": [],
+   "channel": "قناة نموذجية 4"
+  },
+  {
+   "id": 8,
+   "league": 4,
+   "home": "بوروسيا دورتموند",
+   "away": "شالكه",
+   "hl": 19,
+   "al": 20,
+   "status": "live",
+   "day": 0,
+   "time": "19:45",
+   "minute": 31,
+   "score": [
+    "2",
+    "0"
+   ],
+   "channel": "قناة نموذجية 4"
+  },
+  {
+   "id": 9,
+   "league": 5,
+   "home": "باريس سان جيرمان",
+   "away": "مارسيليا",
+   "hl": 27,
+   "al": 28,
+   "status": "soon",
+   "day": 0,
+   "time": "22:05",
+   "minute": 0,
+   "score": [],
+   "channel": "قناة نموذجية 1"
+  },
+  {
+   "id": 10,
+   "league": 6,
+   "home": "الوداد",
+   "away": "الرجاء",
+   "hl": 22,
+   "al": 23,
+   "status": "live",
+   "day": 0,
+   "time": "20:00",
+   "minute": 67,
+   "score": [
+    "2",
+    "1"
+   ],
+   "channel": "قناة نموذجية 5"
+  },
+  {
+   "id": 11,
+   "league": 6,
+   "home": "الجيش الملكي",
+   "away": "نهضة بركان",
+   "hl": 24,
+   "al": 25,
+   "status": "live",
+   "day": 0,
+   "time": "21:00",
+   "minute": 23,
+   "score": [
+    "0",
+    "0"
+   ],
+   "channel": "قناة نموذجية 5"
+  },
+  {
+   "id": 12,
+   "league": 7,
+   "home": "الهلال",
+   "away": "النصر",
+   "hl": 32,
+   "al": 33,
+   "status": "live",
+   "day": 0,
+   "time": "19:45",
+   "minute": 73,
+   "score": [
+    "1",
+    "0"
+   ],
+   "channel": "قناة نموذجية 2"
+  },
+  {
+   "id": 13,
+   "league": 8,
+   "home": "العين",
+   "away": "شباب الأهلي",
+   "hl": 37,
+   "al": 38,
+   "status": "done",
+   "day": 0,
+   "time": "18:30",
+   "minute": 90,
+   "score": [
+    "2",
+    "1"
+   ],
+   "channel": "قناة نموذجية 3"
+  },
+  {
+   "id": 14,
+   "league": 9,
+   "home": "بوكا جونيورز",
+   "away": "ريفر بلايت",
+   "hl": 41,
+   "al": 42,
+   "status": "live",
+   "day": 0,
+   "time": "20:00",
+   "minute": 65,
+   "score": [
+    "1",
+    "1"
+   ],
+   "channel": "قناة نموذجية 4"
+  }
+ ]
+}

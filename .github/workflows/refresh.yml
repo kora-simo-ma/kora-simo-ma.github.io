@@ -1,0 +1,44 @@
+name: refresh-kora
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: kora-cache-${{ github.run_id }}
+          restore-keys: kora-cache-
+      - name: Drop old cache entries
+        run: mkdir -p .cache && find .cache -type f -mmin +1440 -delete
+      - name: Fetch data (scores every 15 min, tables/line-ups/channels every 60 min via cache TTL)
+        env:
+          BSD_TOKEN: ${{ secrets.BSD_TOKEN }}
+        run: python3 real_data.py
+      - name: Build site
+        run: |
+          KORA_REAL=1 KORA_BASE_URL=https://kora-simo-ma.github.io python3 build.py
+          python3 check.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,4 @@
+dist/
+.cache/
+data/kora_real.json
+__pycache__/

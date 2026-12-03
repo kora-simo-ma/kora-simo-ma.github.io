@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""Kora real-data fetcher. Writes data/kora_real.json (same shape as kora.json + real events/line-ups/channels).
+Sources: 365scores keyless web API (unofficial, results/fixtures/tables/events/line-ups) and
+BSD API (https://sports.bzzoiro.com, free key; TV channels for Morocco). The BSD key is read ONLY from the
+environment variable BSD_TOKEN at build time. It is never written to any file in the site or in data/.
+Usage:  BSD_TOKEN=... python3 real_data.py     (BSD is skipped if BSD_TOKEN is not set)
+"""
+import json, os, re, sys, time, unicodedata, urllib.request, urllib.parse
+from datetime import datetime, timedelta, timezone
+ROOT = os.path.dirname(os.path.abspath(__file__))
+TZ = timezone(timedelta(hours=1))
+W365 = "https://webws.365scores.com/web"
+P = {"appTypeId": 5, "timezoneName": "Africa/Casablanca", "userCountryId": 21}
+UA = {"User-Agent": "Mozilla/5.0 (Kora build)"}
+AR, EN = 27, 1
+# (365scores id, English name, BSD league id or None, usual Moroccan channel when no listing)
+LEAGUES = [
+    (572, "Champions League", 7, "beIN SPORTS"), (7, "Premier League", 1, "beIN SPORTS"), (11, "La Liga", 3, "beIN SPORTS"),
+    (17, "Serie A", 4, "beIN SPORTS"), (25, "Bundesliga", 5, "beIN SPORTS"), (35, "Ligue 1", 6, "beIN SPORTS"),
+    (557, "Botola Pro", 53, "الرياضية (Arryadia)"), (649, "Saudi Pro League", 17, None), (549, "UAE Pro League", None, None),
+]
+DAYS_BACK, DAYS_FWD = 3, 7
+CACHE = os.path.join(ROOT, ".cache")
+def cached(key, ttl, fetch):
+    """Disk cache so a 15-minute run only re-fetches what is due (scores 15 min, tables/line-ups/channels 60 min)."""
+    import hashlib
+    os.makedirs(CACHE, exist_ok=True)
+    fp = os.path.join(CACHE, hashlib.sha1(key.encode()).hexdigest())
+    if ttl and os.path.exists(fp) and time.time() - os.path.getmtime(fp) < ttl:
+        return json.load(open(fp, encoding="utf-8"))
+    data = fetch()
+    json.dump(data, open(fp, "w", encoding="utf-8"))
+    return data
+def get(path, lang, ttl=800, **kw):
+    q = urllib.parse.urlencode({**P, "langId": lang, **kw})
+    return cached("%s?%s" % (path, q), ttl, lambda: _get(path, q))
+def _get(path, q):
+    for i in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request("%s/%s/?%s" % (W365, path, q), headers=UA), timeout=30) as f:
+                return json.load(f)
+        except Exception as e:
+            err = e; time.sleep(1.5)
+    raise err
+def norm(s): return re.sub(r"[^a-z0-9 ]", "", unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()).strip()
+def badge(en, sym):
+    if sym and 1 < len(sym) <= 3: return sym.upper()
+    w = [x for x in re.split(r"\W+", en) if x]
+    return ("".join(x[0] for x in w[:3]) or en[:3]).upper()
+
+def main():
+    old = json.load(open(os.path.join(ROOT, "data/kora.json"), encoding="utf-8"))
+    old_logo = {norm(t["n"]): t["i"] for g in old["leagues"] for t in g["teams"] if t["i"] is not None}
+    old_league_logo = {g["en"]: g["logo"] for g in old["leagues"]}
+    today = datetime.now(TZ).date()
+    names = {}            # competitor id -> {ar,en,sym}
+    leagues, matches, listing = [], [], {}
+    tok = os.environ.get("BSD_TOKEN")
+    def note(c, lang):
+        d = names.setdefault(c["id"], {})
+        d["ar" if lang == AR else "en"] = c["name"]
+        if lang == EN: d["sym"] = c.get("symbolicName")
+    wanted = []           # (league idx, game dict en, game dict ar)
+    for li, (cid, en, bsd, usual) in enumerate(LEAGUES):
+        rows = {}
+        for lang in (EN, AR):
+            st = get("standings", lang, ttl=3300, competitions=cid)
+            for s in st.get("standings", [])[:1]:
+                for r in s["rows"]:
+                    note(r["competitor"], lang)
+                    if lang == EN: rows[r["competitor"]["id"]] = r
+        order = [r["competitor"]["id"] for r in sorted(rows.values(), key=lambda r: r["position"])]
+        games = {}
+        for lang in (EN, AR):
+            for kind in ("results", "fixtures"):
+                try: gs = get("games/" + kind, lang, competitions=cid, games=30).get("games", [])
+                except Exception: gs = []
+                for g in gs:
+                    games.setdefault(g["id"], {})[lang] = g
+                    note(g["homeCompetitor"], lang); note(g["awayCompetitor"], lang)
+        sel = []
+        for gid, d in games.items():
+            g = d.get(EN) or d.get(AR)
+            k = datetime.fromisoformat(g["startTime"]).astimezone(TZ)
+            if -DAYS_BACK <= (k.date() - today).days <= DAYS_FWD: sel.append((gid, k, d))
+        leagues.append({"cid": cid, "en": en, "bsd": bsd, "usual": usual, "order": order, "rows": rows, "sel": sel})
+        print(en, "teams", len(order), "matches in window", len(sel), file=sys.stderr)
+    def nm(i): d = names.get(i, {}); return d.get("ar") or d.get("en") or str(i), d.get("en") or d.get("ar") or str(i)
+    # ---- BSD channels
+    def listings(bsd, lo, hi):
+        if not (tok and bsd): return []
+        u = "https://sports.bzzoiro.com/api/v2/broadcasts/?league_id=%d&country_code=MA&date_from=%s&date_to=%s&limit=200" % (bsd, lo, hi)
+        try:
+            return cached("bsd:" + u, 3300, lambda: json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"Authorization": "Token " + tok, **UA}), timeout=30)).get("results", []))
+        except Exception as e:
+            print("BSD error", e, file=sys.stderr); return []
+    def same(a, b):
+        a, b = norm(a), norm(b)
+        if not a or not b: return False
+        if a in b or b in a: return True
+        ta = {t for t in a.split() if len(t) > 3}; tb = {t for t in b.split() if len(t) > 3}
+        return bool(ta & tb)
+    out_leagues, out_matches, mid = [], [], 0
+    teamset = {}   # id -> league index (domestic)
+    for li, L in enumerate(leagues):
+        if L["en"] != "Champions League":
+            for i in L["order"]: teamset.setdefault(i, li)
+    for li, L in enumerate(leagues):
+        lst = listings(L["bsd"], (today - timedelta(days=DAYS_BACK + 1)).isoformat(), (today + timedelta(days=DAYS_FWD + 1)).isoformat())
+        for gid, k, d in sorted(L["sel"], key=lambda x: x[1]):
+            ge, ga = d.get(EN) or d.get(AR), d.get(AR) or d.get(EN)
+            hid, aid = ge["homeCompetitor"]["id"], ge["awayCompetitor"]["id"]
+            sg = ge.get("statusGroup")
+            status = "done" if sg == 4 else ("live" if sg == 3 else "soon")
+            hs, as_ = ge["homeCompetitor"].get("score"), ge["awayCompetitor"].get("score")
+            score = [str(int(hs)), str(int(as_))] if status != "soon" and hs is not None and hs >= 0 else []
+            if status == "done" and not score: print("skip (no score):", ge.get("statusText"), nm(hid)[1], nm(aid)[1], file=sys.stderr); continue
+            minute = int(ge.get("gameTime") or 0) if status == "live" else (90 if status == "done" else 0)
+            ch = [x["channel_name"] for x in lst if same(x["home_team"], nm(hid)[1]) and same(x["away_team"], nm(aid)[1])]
+            ch = list(dict.fromkeys(ch))[:4]
+            if ch: chan, kind = " / ".join(ch), "listed"
+            elif L["usual"]: chan, kind = L["usual"], "usual"
+            else: chan, kind = "غير متوفرة", "none"
+            m = {"id": 1000 + len(out_matches), "src": gid, "league": li, "home": nm(hid)[0], "away": nm(aid)[0], "hl": None, "al": None,
+                 "status": status, "day": (k.date() - today).days, "time": k.strftime("%H:%M"), "minute": minute, "score": score,
+                 "channel": chan, "channel_kind": kind}
+            if status != "soon":
+                try:
+                    det = get("game", AR, ttl=(3300 if status == "done" else 800), gameId=gid)["game"]
+                    mem = {x.get("id"): x.get("name") for x in det.get("members", [])}
+                    cname = {det["homeCompetitor"].get("id"): nm(hid)[0], det["awayCompetitor"].get("id"): nm(aid)[0]}
+                    ev = []
+                    for e in det.get("events", []):
+                        t = e.get("eventType", {}); n = t.get("name")
+                        kk = {1: "g", 2: "y", 1000: "s"}.get(t.get("id")) or ("r" if ("حمراء" in (n or "") or "Red" in (n or "")) else None)
+                        if not kk: continue
+                        ex = (e.get("extraPlayers") or [None])[0]
+                        ev.append({"m": int(e.get("gameTime") or 0), "k": kk, "t": cname.get(e.get("competitorId"), ""),
+                                   "p": mem.get(e.get("playerId"), ""), "o": mem.get(ex, "") if kk == "s" else ""})
+                    m["ev"] = ev
+                except Exception as e:
+                    print("detail fail", gid, e, file=sys.stderr)
+            if status != "done" or "ev" not in m: pass
+            # line-ups (available once published, also before kickoff)
+            if ge.get("hasLineups") or status != "soon":
+                try:
+                    det = det if status != "soon" else get("game", AR, ttl=800, gameId=gid)["game"]
+                    mem = {x.get("id"): x.get("name") for x in det.get("members", [])}
+                    lu = {}
+                    for side, key in (("homeCompetitor", "home"), ("awayCompetitor", "away")):
+                        l = det[side].get("lineups") or {}
+                        mm = l.get("members", [])
+                        lu[key] = {"formation": l.get("formation"), "start": [mem.get(x.get("id")) or x.get("name") for x in mm if x.get("status") == 1],
+                                   "bench": [mem.get(x.get("id")) or x.get("name") for x in mm if x.get("status") == 2], "confirmed": status != "soon" or l.get("status") in ("Confirmed", "مؤكد")}
+                    if lu["home"]["start"]: m["lu"] = lu
+                    m["venue"] = (det.get("venue") or {}).get("name")
+                    m["ref"] = ((det.get("officials") or [{}])[0] or {}).get("name")
+                except Exception as e:
+                    print("lineup fail", gid, e, file=sys.stderr)
+            out_matches.append(m)
+    # ---- leagues (standings + team lists)
+    other = []
+    allm = {}
+    def team_entry(i):
+        a, e = nm(i); return {"a": a, "n": e, "b": badge(e, names.get(i, {}).get("sym")), "i": old_logo.get(norm(e))}
+    seen = set()
+    for li, L in enumerate(leagues):
+        teams = [] if L["en"] == "Champions League" else [team_entry(i) for i in L["order"]]
+        seen.update(t["a"] for t in teams)
+        rows = [{"pos": L["rows"][i]["position"], "t": nm(i)[0], "p": L["rows"][i]["gamePlayed"], "w": L["rows"][i]["gamesWon"], "d": L["rows"][i]["gamesEven"],
+                 "l": L["rows"][i]["gamesLost"], "gf": int(L["rows"][i]["for"]), "ga": int(L["rows"][i]["against"]), "pts": int(L["rows"][i]["points"])} for i in L["order"]]
+        out_leagues.append({"ar": nm_league(L["en"]), "en": L["en"], "logo": old_league_logo.get(L["en"], 0), "teams": teams, "rows": rows, "standings": ""})
+    # teams that appear only in the Champions League or in matches go to an "other clubs" group
+    extra = []
+    for li, L in enumerate(leagues):
+        ids = list(L["order"]) if L["en"] == "Champions League" else []
+        for m in [x for x in out_matches if x["league"] == li]:
+            pass
+    for L in leagues:
+        for gid, k, d in L["sel"]:
+            g = d.get(EN) or d.get(AR)
+            ids = [g["homeCompetitor"]["id"], g["awayCompetitor"]["id"]]
+            if L["en"] == "Champions League": ids += L["order"]
+            for i in ids:
+                if nm(i)[0] not in seen: seen.add(nm(i)[0]); extra.append(team_entry(i))
+        if L["en"] == "Champions League":
+            for i in L["order"]:
+                if nm(i)[0] not in seen: seen.add(nm(i)[0]); extra.append(team_entry(i))
+    out_leagues.append({"ar": "أندية أخرى", "en": "Other clubs", "logo": 0, "teams": extra, "rows": [], "standings": ""})
+    json.dump({"generated": datetime.now(TZ).isoformat(), "source": "365scores (unofficial) + BSD", "leagues": out_leagues, "matches": out_matches},
+              open(os.path.join(ROOT, "data/kora_real.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("leagues", len(out_leagues), "matches", len(out_matches), "with events", sum(1 for m in out_matches if "ev" in m),
+          "with lineups", sum(1 for m in out_matches if "lu" in m), "channels listed", sum(1 for m in out_matches if m["channel_kind"] == "listed"))
+
+AR_LEAGUE = {"Champions League": "دوري أبطال أوروبا", "Premier League": "الدوري الإنجليزي الممتاز", "La Liga": "الدوري الإسباني", "Serie A": "الدوري الإيطالي",
+             "Bundesliga": "الدوري الألماني", "Ligue 1": "الدوري الفرنسي", "Botola Pro": "البطولة الاحترافية المغربية", "Saudi Pro League": "الدوري السعودي",
+             "UAE Pro League": "دوري المحترفين الإماراتي"}
+OLD_AR = {g["en"]: g["ar"] for g in json.load(open(os.path.join(ROOT, "data/kora.json"), encoding="utf-8"))["leagues"]}
+def nm_league(en): return OLD_AR.get(en) or AR_LEAGUE.get(en, en)
+if __name__ == "__main__":
+    main()

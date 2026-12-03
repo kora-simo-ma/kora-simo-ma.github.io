@@ -1,0 +1,22 @@
+/* v15 additions: real links instead of hash routes */
+.days a{flex:1;text-align:center;background:#eef2f8;color:#1d3557;border-radius:6px;padding:7px 4px;font-size:13px;font-weight:700;transition:background .15s,color .15s}
+.days a.on{background:#ff8a00;color:#0b1f3a}
+.days a:hover:not(.on){background:#dfe7f4}
+.days a:focus-visible{outline:2px solid #ff8a00;outline-offset:2px}
+.logo{color:#fff}
+a.card{display:block}
+.m .team a:hover,.sub a:hover{text-decoration:underline}
+.sub a{color:inherit}
+.rel{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}
+.rel a{background:#eef2f8;color:#1d3557;border-radius:20px;padding:5px 12px;font-size:13px}
+.rel a:hover{background:#dfe7f4}
+.lscore a:hover{text-decoration:underline}
+.thead{display:flex;align-items:center;gap:14px;padding:16px 14px}
+.thead img{width:64px;height:64px;object-fit:contain}
+.thead h1{font-size:22px;margin:0}
+.thead small{display:block;color:#66788f;font-size:13px;margin-top:4px}
+.thead small a{color:#1d6fd1}
+.nf{padding:30px 14px;text-align:center;line-height:2}
+.nf a{color:#1d6fd1}
+main.view{display:block}
+@media(max-width:700px){.thead img{width:52px;height:52px}.thead h1{font-size:18px}.days a{padding:8px 4px}}
