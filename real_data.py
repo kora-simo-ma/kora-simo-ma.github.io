@@ -22,17 +22,20 @@ LEAGUES = [
 NOSLASH = {"stats"}
 DAYS_BACK, DAYS_FWD = 3, 7
 CACHE = os.path.join(ROOT, ".cache")
+ACCESSED = []
 def cached(key, ttl, fetch):
-    """Disk cache so a 15-minute run only re-fetches what is due (scores 15 min, tables/line-ups/channels 60 min)."""
+    """Disk cache: scores/live ~4.5 min, tables/line-ups/channels ~55 min, history ~6 h. Tracks accessed files so the footer stamp can use the freshest real fetch time."""
     import hashlib
     os.makedirs(CACHE, exist_ok=True)
     fp = os.path.join(CACHE, hashlib.sha1(key.encode()).hexdigest())
     if ttl and os.path.exists(fp) and time.time() - os.path.getmtime(fp) < ttl:
+        ACCESSED.append(fp)
         return json.load(open(fp, encoding="utf-8"))
     data = fetch()
     json.dump(data, open(fp, "w", encoding="utf-8"))
+    ACCESSED.append(fp)
     return data
-def get(path, lang, ttl=800, **kw):
+def get(path, lang, ttl=270, **kw):
     q = urllib.parse.urlencode({**P, "langId": lang, **kw})
     return cached("%s?%s" % (path, q), ttl, lambda: _get(path, q))
 def _get(path, q):
@@ -141,7 +144,7 @@ def main():
                  "channel": chan, "channel_kind": kind}
             if status != "soon":
                 try:
-                    det = get("game", AR, ttl=(3300 if status == "done" else 800), gameId=gid)["game"]
+                    det = get("game", AR, ttl=(3300 if status == "done" else 270), gameId=gid)["game"]
                     mem = {x.get("id"): x.get("name") for x in det.get("members", [])}
                     cname = {det["homeCompetitor"].get("id"): nm(hid)[0], det["awayCompetitor"].get("id"): nm(aid)[0]}
                     ev = []
@@ -159,7 +162,7 @@ def main():
             # line-ups (available once published, also before kickoff)
             if ge.get("hasLineups") or status != "soon":
                 try:
-                    det = det if status != "soon" else get("game", AR, ttl=800, gameId=gid)["game"]
+                    det = det if status != "soon" else get("game", AR, ttl=270, gameId=gid)["game"]
                     mem = {x.get("id"): x.get("name") for x in det.get("members", [])}
                     lu = {}
                     for side, key in (("homeCompetitor", "home"), ("awayCompetitor", "away")):
@@ -224,7 +227,7 @@ def main():
     # ---- tennis: today's matches (365scores allscores, sport 3)
     tennis = []
     try:
-        tx = get("games/allscores", AR, ttl=800, sports=3)
+        tx = get("games/allscores", AR, ttl=270, sports=3)
         cat = {c["id"]: c["name"] for c in tx.get("countries", [])}
         comp = {c["id"]: c for c in tx.get("competitions", [])}
         for gm in tx.get("games", []):
@@ -256,7 +259,8 @@ def main():
             history[nm(i)[0]] = {"r": res, "f": fx}
         except Exception as e:
             print("history fail", i, e, file=sys.stderr)
-    json.dump({"generated": datetime.now(TZ).isoformat(), "source": "365scores (unofficial) + BSD", "leagues": out_leagues, "matches": out_matches, "history": history, "players": players, "tennis": tennis},
+    gen_ts = max((os.path.getmtime(f) for f in ACCESSED), default=time.time())
+    json.dump({"generated": datetime.fromtimestamp(gen_ts, TZ).isoformat(), "source": "365scores (unofficial) + BSD", "leagues": out_leagues, "matches": out_matches, "history": history, "players": players, "tennis": tennis},
               open(os.path.join(ROOT, "data/kora_real.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("leagues", len(out_leagues), "matches", len(out_matches), "with events", sum(1 for m in out_matches if "ev" in m),
           "with lineups", sum(1 for m in out_matches if "lu" in m), "channels listed", sum(1 for m in out_matches if m["channel_kind"] == "listed"))
