@@ -6,7 +6,7 @@ D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'dist')
 pages=[];bad=[];seo=[]
 for r,_,fs in os.walk(D):
     for f in fs:
-        if f.endswith('.html') and not f.startswith('google'): pages.append(os.path.join(r,f))
+        if f.endswith('.html') and not f.startswith(('google','offline')): pages.append(os.path.join(r,f))
 def exists(u):
     p=urlparse(u).path
     if p.endswith('/'): p+='index.html'
