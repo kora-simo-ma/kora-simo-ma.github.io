@@ -114,7 +114,7 @@ HEADER = HEADER.replace("<small>كورة</small></div>", "<small>كورة</small
 NOTE, FOOTER = rd("src/partials/note.html"), rd("src/partials/footer.html")
 if REAL:
     NOTE = ""
-    FOOTER = '<footer><a class="dl" href="/app/">حمل التطبيق</a> · <span class="upd">آخر تحديث للبيانات: %s (توقيت المغرب)</span></footer>\n' % DATA.get("generated", "")[:16].replace("T", " ")
+    FOOTER = '<footer><a class="dl" href="/app/">حمل التطبيق</a> · <a class="dl" href="/privacy/">الخصوصية</a> · <span class="upd">آخر تحديث للبيانات: %s (توقيت المغرب)</span></footer>\n' % DATA.get("generated", "")[:16].replace("T", " ")
 DEMO_PHRASES = ["(بيانات تجريبية)", " · بيانات وهمية", "موسم تجريبي", "(نموذج)"]
 REAL_PREFIX = ("/match/", "/league/", "/team/", "/matches/", "/today/", "/tomorrow/", "/yesterday/", "/now/", "/competitions/", "/teams/", "/")
 NAV = [("/", "الرئيسية", "home"), ("/news/", "أخبار", "news"), ("/competitions/", "مسابقات", "competitions"), ("/teams/", "فرق", "teams"),
@@ -548,6 +548,21 @@ def build_all():
          ld=graph(WEBSITE, {"@type": "SoftwareApplication", "name": "Kora كورة", "operatingSystem": "Android", "applicationCategory": "SportsApplication",
                             "inLanguage": "ar", "downloadUrl": abs_url("/app/Kora.apk"), "softwareVersion": "1.0", "fileSize": "%dKB" % apk_kb,
                             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "MAD"}}))
+
+    priv_body = (
+        '<div class="crumb"><a href="/">الرئيسية</a> › سياسة الخصوصية</div>\n'
+        '<div class="box"><h1>سياسة الخصوصية</h1>\n<div class="appdl">\n'
+        '<p>موقع وتطبيق Kora كورة يعرضان نتائج ومواعيد مباريات كرة القدم وقنوات البث. الخدمة مجانية ولا تحتاج إلى أي حساب أو تسجيل.</p>\n'
+        '<h2>البيانات التي نجمعها</h2>\n'
+        '<p>لا نجمع أي بيانات شخصية: لا حسابات، لا أسماء، لا بريد إلكتروني، لا موقع جغرافي. التطبيق هو متصفح مدمج للموقع ولا يرسل أي بيانات عنك.</p>\n'
+        '<h2>إحصائيات الزيارة</h2>\n'
+        '<p>نستخدم GoatCounter لإحصاء الزيارات بشكل مجهول (عدد الصفحات المعروضة ونوع الجهاز تقريبا)، بدون كوكيز تتبع وبدون تحديد هوية الزوار.</p>\n'
+        '<h2>مصادر المحتوى</h2>\n'
+        '<p>بيانات المباريات من مصادر عامة وتُحدَّث تلقائيا كل بضع دقائق. أسماء الأندية والبطولات والقنوات ملك لأصحابها وتُعرض لغرض المعلومة فقط.</p>\n'
+        '<h2>تواصل معنا</h2>\n'
+        '<p>لأي سؤال عن الخصوصية راسلنا عبر صفحة الموقع الرئيسية.</p>\n'
+        '</div></div>')
+    page("/privacy/", "سياسة الخصوصية | " + SITE, "سياسة خصوصية Kora كورة: لا نجمع بيانات شخصية، إحصائيات مجهولة فقط.", priv_body, None)
 
     # ---- other sections
     meta = {"players": ("لاعبون", "هدافو وأفضل لاعبي الدوريات الكبرى هذا الموسم."), "live": ("أحداث المباراة الحية", "أحداث المباراة الحية: الدقيقة والبطاقات والتبديلات."),
