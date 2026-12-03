@@ -8,7 +8,7 @@ Usage:  BSD_TOKEN=... python3 real_data.py     (BSD is skipped if BSD_TOKEN is n
 import json, os, re, sys, time, unicodedata, urllib.request, urllib.parse
 from datetime import datetime, timedelta, timezone
 ROOT = os.path.dirname(os.path.abspath(__file__))
-TZ = timezone(timedelta(hours=1))
+TZ = timezone(timedelta(0))  # Morocco is on GMT (UTC+0) all year since 2026-09-20
 W365 = "https://webws.365scores.com/web"
 P = {"appTypeId": 5, "timezoneName": "Africa/Casablanca", "userCountryId": 21}
 UA = {"User-Agent": "Mozilla/5.0 (Kora build)"}

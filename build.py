@@ -24,7 +24,7 @@ REAL     = os.environ.get("KORA_REAL", "0") == "1"                   # 3) 1 = us
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC, OUT = os.path.join(ROOT, "src"), os.path.join(ROOT, "dist")
 BASE_URL = BASE_URL.rstrip("/")
-TZ = timezone(timedelta(hours=1))                       # Morocco
+TZ = timezone(timedelta(0))                       # Morocco: GMT (UTC+0) since 2026-09-20
 NOW = datetime.now(TZ)
 if os.environ.get("KORA_DATE"):
     NOW = datetime.strptime(os.environ["KORA_DATE"], "%Y-%m-%d").replace(tzinfo=TZ, hour=12)
@@ -92,7 +92,7 @@ MO = ["يناير","فبراير","مارس","أبريل","ماي","يونيو",
 def dstr(d): return "%s %d %s %d" % (WD[d.weekday()], d.day, MO[d.month-1], d.year)
 for m in MATCHES:
     m["date"] = TODAY + timedelta(days=m["day"])
-    m["iso"] = "%sT%s:00+01:00" % (m["date"].isoformat(), m["time"])
+    m["iso"] = "%sT%s:00+00:00" % (m["date"].isoformat(), m["time"])
     m["url"] = None   # filled below
 
 for m in MATCHES: m["url"] = u_match(m)
