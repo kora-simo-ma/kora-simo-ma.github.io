@@ -173,11 +173,11 @@ def pill(m):
 def row(m):
     h, a = TEAMS[m["home"]], TEAMS[m["away"]]
     return ('<div class="m" data-s="%s" data-k="%d" data-id="%d">\n'
-            '  <span class="team home"><a href="%s">%s</a><img class="crest" alt="" src="%s" width="26" height="26" loading="lazy"></span>\n'
+            '  <a class="team home" href="%s"><span>%s</span><img class="crest" alt="" src="%s" width="26" height="26" loading="lazy"></a>\n'
             '  <div>%s<div class="ch">%s</div><a class="ml" href="%s" aria-label="تفاصيل مباراة %s و%s">تفاصيل المباراة ›</a></div>\n'
-            '  <span class="team away"><img class="crest" alt="" src="%s" width="26" height="26" loading="lazy"><a href="%s">%s</a></span>\n</div>\n'
+            '  <a class="team away" href="%s"><img class="crest" alt="" src="%s" width="26" height="26" loading="lazy"><span>%s</span></a>\n</div>\n'
             % (m["status"], m["league"], m["id"], u_team(h), esc(m["home"]), logo(h), pill(m), esc(m["channel"]), m["url"], esc(m["home"]), esc(m["away"]),
-               logo(a), u_team(a), esc(m["away"])))
+               u_team(a), logo(a), esc(m["away"])))
 def match_rows(ms, head_links=True):
     out = ""
     for gi in sorted({m["league"] for m in ms}):
@@ -428,9 +428,17 @@ def build_all():
         g = LEAGUES[t["league"]]; ms = teams_of(a)
         crumb, bl = crumbs([("/", "الرئيسية"), ("/teams/", "فرق"), (u_league(t["league"]), g["ar"]), (None, a)])
         mt = ('<div class="box">' + matches_section(ms, "مباريات " + esc(a), controls=False) + "</div>") if ms else '<div class="box"><h2 class="t">مباريات %s</h2><div class="empty">لا توجد مباريات في الجدول التجريبي.</div></div>' % esc(a)
+        info_box = ""
+        if REAL:
+            rw = next((r for r in (g.get("rows") or []) if r["t"] == a), None)
+            vn = next((x.get("venue") for x in MATCHES if x["home"] == a and x.get("venue")), "")
+            if rw:
+                info_box = ('<div class="box"><h2 class="t">معلومات الفريق</h2><div class="tinfo"><div><b>%d</b><small>المركز</small></div><div><b>%d</b><small>النقاط</small></div><div><b>%d</b><small>مباريات</small></div>'
+                            '<div><b>%d</b><small>فوز</small></div><div><b>%d</b><small>تعادل</small></div><div><b>%d</b><small>خسارة</small></div><div><b>%d:%d</b><small>الأهداف</small></div></div>'
+                            '<p class="meta" style="padding:0 14px 12px">%s%s</p></div>\n') % (rw["pos"], rw["pts"], rw["p"], rw["w"], rw["d"], rw["l"], rw["gf"], rw["ga"], esc(g["ar"]), (" · الملعب: " + esc(vn)) if vn else "")
         others = "".join('<a href="%s">%s</a>' % (u_team(TEAMS[c["a"]]), esc(c["a"])) for c in g["teams"] if c["a"] != a)
-        body = (crumb + '\n<div class="box"><div class="thead"><img src="%s" alt="" width="64" height="64"><div><h1>%s | %s</h1><small><a href="%s">%s</a> · بيانات تجريبية</small></div></div></div>\n%s\n<div class="box"><h2 class="t">فرق أخرى في %s</h2><div class="rel">%s</div></div>'
-                % (logo(t), esc(a), esc(t["n"]), u_league(t["league"]), esc(g["ar"]), mt, esc(g["ar"]), others))
+        body = (crumb + '\n<div class="box"><div class="thead"><img src="%s" alt="" width="64" height="64"><div><h1>%s | %s</h1><small><a href="%s">%s</a> </small></div></div></div>\n%s%s\n<div class="box"><h2 class="t">فرق أخرى في %s</h2><div class="rel">%s</div></div>'
+                % (logo(t), esc(a), esc(t["n"]), u_league(t["league"]), esc(g["ar"]), info_box, mt, esc(g["ar"]), others))
         page(u_team(t), "%s (%s): المباريات والترتيب | Kora" % (a, t["n"]), "صفحة فريق %s في %s: المباريات والنتائج (بيانات تجريبية)." % (a, g["ar"]), body, "teams",
              ld=graph({"@type": "SportsTeam", "name": a, "alternateName": t["n"], "sport": "Association football", "url": abs_url(u_team(t)), "memberOf": {"@type": "SportsOrganization", "name": g["ar"], "url": abs_url(u_league(t["league"]))}}, bl))
 
