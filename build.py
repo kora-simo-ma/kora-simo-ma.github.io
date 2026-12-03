@@ -113,8 +113,9 @@ HEADER = rd("src/partials/header.html").replace('<div class="logo" dir="ltr" ari
 HEADER = HEADER.replace("<small>كورة</small></div>", "<small>كورة</small></a>").replace('<input placeholder="جميع الدول">', '<input placeholder="جميع الدول" aria-label="جميع الدول">')
 NOTE, FOOTER = rd("src/partials/note.html"), rd("src/partials/footer.html")
 if REAL:
-    NOTE = '<div class="note">النتائج والمواعيد والترتيب والتشكيلات والبطاقات حقيقية من مصادر غير رسمية وقد تتأخر أو تحتوي أخطاء. الأخبار واللاعبون والتنس والصور والمنتديات ما زالت نماذج. الشعارات ملك لأصحابها وتظهر للتعريف فقط. القناة المكتوبة "معتادة" ليست تأكيداً للنقل.</div>'
-    FOOTER = ('<footer>Kora · كورة · نسخة تجريبية<br><span class="disc">مصادر البيانات: 365Scores وBSD (bzzoiro.com)، وهي مصادر غير رسمية ولا ترتبط بأي دوري أو اتحاد أو ناقل. '
+    NOTE_OLD = '<div class="note">النتائج والمواعيد والترتيب والتشكيلات والبطاقات حقيقية من مصادر غير رسمية وقد تتأخر أو تحتوي أخطاء. الأخبار واللاعبون والتنس والصور والمنتديات ما زالت نماذج. الشعارات ملك لأصحابها وتظهر للتعريف فقط. القناة المكتوبة "معتادة" ليست تأكيداً للنقل.</div>'
+    NOTE = ""
+    FOOTER = ('<footer>Kora · كورة · نسخة تجريبية<br><span class="disc">مصادر البيانات: 365Scores وBSD (bzzoiro.com)، وهي مصادر غير رسمية وقد تتأخر أو تحتوي أخطاء. الأخبار في هذا الموقع مولّدة تلقائيا من بيانات المباريات. قسم اللاعبين والتنس والصور والمنتديات ما زال تجريبيا. القناة المعتادة ليست تأكيدا للنقل. وهي لا ترتبط بأي دوري أو اتحاد أو ناقل. '
               'الشعارات والأسماء ملك لأصحابها وتُستخدم للتعريف فقط. لا يوجد بث للمباريات في هذا الموقع.<br>آخر تحديث للبيانات: %s (توقيت المغرب)</span></footer>\n' % DATA.get("generated", "")[:16].replace("T", " "))
 DEMO_PHRASES = ["(بيانات تجريبية)", " · بيانات وهمية", "موسم تجريبي", "(نموذج)"]
 REAL_PREFIX = ("/match/", "/league/", "/team/", "/matches/", "/today/", "/tomorrow/", "/yesterday/", "/now/", "/competitions/", "/teams/", "/")
@@ -305,6 +306,43 @@ def table(i):
     t = re.sub(r'<td class="n"><img data-u="(\d+)" alt="">([^<]*)</td>', link, t)
     return fix('<table class="st" data-i="%d">%s</table>' % (i, t))
 
+# ---------------- original news generated from match data (REAL mode) ----------------
+_STORIES = None
+def stories():
+    global _STORIES
+    if _STORIES is None:
+        from news_gen import build_stories
+        _STORIES = sorted(build_stories(MATCHES, LEAGUES, lambda m: m["url"], u_league), key=lambda s: s["order"], reverse=True)
+        for s in _STORIES: s["url"] = "/news/%s/" % s["key"]
+    return _STORIES
+def build_real_news():
+    S = stories()
+    def item(s, lead=False):
+        return ('<a class="%s" href="%s" data-cat="%s"><div class="tx"><span class="tag">%s</span><%s>%s</%s><p>%s</p><div class="meta">%s</div></div></a>'
+                % ("lead" if lead else "it", s["url"], esc(s["tag"]), esc(s["tag"]), "h2" if lead else "h3", esc(s["title"]), "h2" if lead else "h3", esc(s["P"][0]), esc(s["meta"])))
+    tags = ["الكل"] + list(dict.fromkeys(s["tag"] for s in S))
+    tabs = "".join('<button class="%s" data-c="%s">%s</button>' % ("on" if i == 0 else "", "" if i == 0 else esc(t), esc(t)) for i, t in enumerate(tags))
+    body = ('<div class="crumb"><a href="/">الرئيسية</a> › أخبار</div><div class="two"><div class="box"><h1>أخبار كورة</h1>'
+            '<p class="meta">أخبار قصيرة نكتبها تلقائيا من نتائج وبيانات المباريات. المصدر: 365Scores (غير رسمي).</p>'
+            '<div class="tabs" id="nt">%s</div>%s<div id="nl">%s</div></div></div>' % (tabs, item(S[0], True), "".join(item(s) for s in S[1:])))
+    page("/news/", "أخبار كرة القدم | " + SITE, "أخبار قصيرة مكتوبة من نتائج المباريات والترتيب.", body, "news",
+         ld=graph(WEBSITE, {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": n + 1, "url": abs_url(s["url"]), "name": s["title"]} for n, s in enumerate(S)]}))
+    for s in S:
+        links = "".join('<li><a href="%s">%s</a></li>' % (u, esc(t)) for u, t in s["links"])
+        rel = "".join('<a class="it" href="%s"><div><h3>%s</h3><div class="meta">%s</div></div></a>' % (r["url"], esc(r["title"]), esc(r["meta"])) for r in S if r is not s and r["tag"] == s["tag"])[:6000]
+        h = ('<div class="crumb"><a href="/">الرئيسية</a> › <a href="/news/">أخبار</a> › %s</div><div class="two"><div class="box"><div class="art"><span class="tag">%s</span><h1>%s</h1>'
+             '<div class="meta">%s</div>%s<ul>%s</ul><p class="meta">المصدر: بيانات 365Scores (غير رسمي). النص كتبه موقع كورة تلقائيا.</p></div></div>'
+             '<div class="box"><h2 class="t">أخبار أخرى</h2>%s</div></div>'
+             % (esc(s["tag"]), esc(s["tag"]), esc(s["title"]), esc(s["meta"]), "".join("<p>%s</p>" % esc(p) for p in s["P"]), links, rel))
+        crumb, bl = crumbs([("/", "الرئيسية"), ("/news/", "أخبار"), (None, s["title"])])
+        na = {"@type": "NewsArticle", "headline": s["title"], "inLanguage": "ar", "datePublished": BUILD_ISO, "mainEntityOfPage": abs_url(s["url"]), "description": s["P"][0]}
+        page(s["url"], "%s | %s" % (s["title"], SITE), s["P"][0], h, "news", ld=graph(na, bl), typ="article")
+def real_aside():
+    S = stories()
+    feat = "".join('<div class="f"><div class="tm">%s</div><h4><a href="%s">%s</a></h4></div>' % (esc(s["meta"]), s["url"], esc(s["title"])) for s in S[:3])
+    news = "".join('<article><h3><a href="%s">%s</a></h3><p>%s</p></article>' % (s["url"], esc(s["title"]), esc(s["P"][0])) for s in S[3:7])
+    return ('<aside class="side"><div class="feat">%s</div><div class="news"><h2>آخر الأخبار <a href="/news/" style="margin-inline-start:auto;font-size:12px;color:#ffc27a">كل الأخبار ›</a></h2>%s</div></aside>' % (feat, news))
+
 def build_all():
     global CSS_V
     if os.path.isdir(OUT): shutil.rmtree(OUT)
@@ -317,11 +355,11 @@ def build_all():
 
     today_ms = [m for m in MATCHES if m["day"] == 0]
     # ---- home
-    aside = fix(rd("src/partials/home-aside.html"))
+    aside = real_aside() if REAL else fix(rd("src/partials/home-aside.html"))
     body = ('<h1 class="sr">كورة: مواعيد المباريات والقنوات الناقلة والتشكيلات والنتائج</h1><div class="cols">\n'
             + matches_section(today_ms, "أهم المباريات", "today") + "\n" + aside + "\n</div>")
-    page("/", "Kora | كورة: مواعيد المباريات والنتائج (نموذج تجريبي)",
-         "مواعيد المباريات والقنوات الناقلة والتشكيلات والبطاقات والتبديلات في أهم الدوريات. موقع تجريبي ببيانات وهمية.", body, "home",
+    page("/", "Kora | كورة: مواعيد المباريات والنتائج" + ("" if REAL else " (نموذج تجريبي)"),
+         "مواعيد المباريات والقنوات الناقلة والتشكيلات والبطاقات والتبديلات في أهم الدوريات. " + ("" if REAL else "موقع تجريبي ببيانات وهمية."), body, "home",
          ld=graph(WEBSITE, items_ld(today_ms)))
 
     # ---- match lists
@@ -338,17 +376,21 @@ def build_all():
     for m in MATCHES: build_match(m)
 
     # ---- news + articles
-    arts = {}
-    for n in range(1, 11):
-        h = rd("src/pages/article-%d.html" % n)
-        title = re.search(r"<h1>(.*?)</h1>", h).group(1)
-        first = re.sub(r"<[^>]+>", "", re.search(r"<p>(.*?)</p>", h).group(1)).strip()
-        arts[n] = (title, first)
-        crumb, bl = crumbs([("/", "الرئيسية"), ("/news/", "أخبار"), (None, title)])
-        na = {"@type": "NewsArticle", "headline": title, "inLanguage": "ar", "datePublished": BUILD_ISO, "mainEntityOfPage": abs_url(u_news(n)), "description": first}
-        page(u_news(n), "%s | %s" % (title, SITE), first, fix(h), "news", ld=graph(na, bl), typ="article")
-    page("/news/", "أخبار كرة القدم | " + SITE, "آخر أخبار كرة القدم.", fix(rd("src/pages/news.html")), "news",
-         ld=graph(WEBSITE, {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": n, "url": abs_url(u_news(n)), "name": arts[n][0]} for n in arts]}))
+    if REAL:
+        build_real_news()
+        arts = None
+    else:
+      arts = {}
+      for n in range(1, 11):
+          h = rd("src/pages/article-%d.html" % n)
+          title = re.search(r"<h1>(.*?)</h1>", h).group(1)
+          first = re.sub(r"<[^>]+>", "", re.search(r"<p>(.*?)</p>", h).group(1)).strip()
+          arts[n] = (title, first)
+          crumb, bl = crumbs([("/", "الرئيسية"), ("/news/", "أخبار"), (None, title)])
+          na = {"@type": "NewsArticle", "headline": title, "inLanguage": "ar", "datePublished": BUILD_ISO, "mainEntityOfPage": abs_url(u_news(n)), "description": first}
+          page(u_news(n), "%s | %s" % (title, SITE), first, fix(h), "news", ld=graph(na, bl), typ="article")
+      page("/news/", "أخبار كرة القدم | " + SITE, "آخر أخبار كرة القدم.", fix(rd("src/pages/news.html")), "news",
+           ld=graph(WEBSITE, {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": n, "url": abs_url(u_news(n)), "name": arts[n][0]} for n in arts]}))
 
     # ---- competitions + leagues
     cards = "".join('<a class="card" href="%s"><img src="%s" alt="" width="70" height="40" loading="lazy"><b>%s</b><small>موسم تجريبي</small></a>' % (u_league(i), league_logo(i), esc(g["ar"])) for i, g in enumerate(LEAGUES))
