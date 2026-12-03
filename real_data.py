@@ -15,10 +15,11 @@ UA = {"User-Agent": "Mozilla/5.0 (Kora build)"}
 AR, EN = 27, 1
 # (365scores id, English name, BSD league id or None, usual Moroccan channel when no listing)
 LEAGUES = [
-    (572, "Champions League", 7, "beIN SPORTS"), (7, "Premier League", 1, "beIN SPORTS"), (11, "La Liga", 3, "beIN SPORTS"),
-    (17, "Serie A", 4, "beIN SPORTS"), (25, "Bundesliga", 5, "beIN SPORTS"), (35, "Ligue 1", 6, "beIN SPORTS"),
-    (557, "Botola Pro", 53, "الرياضية (Arryadia)"), (649, "Saudi Pro League", 17, None), (549, "UAE Pro League", None, None),
+    (7, "Premier League", 1, "beIN SPORTS"), (11, "La Liga", 3, "beIN SPORTS"), (17, "Serie A", 4, "beIN SPORTS"),
+    (25, "Bundesliga", 5, "beIN SPORTS"), (35, "Ligue 1", 6, "beIN SPORTS"), (557, "Botola Pro", 53, "الرياضية (Arryadia)"),
+    (572, "Champions League", 7, "beIN SPORTS"), (649, "Saudi Pro League", 17, None), (549, "UAE Pro League", None, None),
 ]
+NOSLASH = {"stats"}
 DAYS_BACK, DAYS_FWD = 3, 7
 CACHE = os.path.join(ROOT, ".cache")
 def cached(key, ttl, fetch):
@@ -37,7 +38,8 @@ def get(path, lang, ttl=800, **kw):
 def _get(path, q):
     for i in range(3):
         try:
-            with urllib.request.urlopen(urllib.request.Request("%s/%s/?%s" % (W365, path, q), headers=UA), timeout=30) as f:
+            sep = "?" if path in NOSLASH else "/?"
+            with urllib.request.urlopen(urllib.request.Request("%s/%s%s%s" % (W365, path, sep, q), headers=UA), timeout=30) as f:
                 return json.load(f)
         except Exception as e:
             err = e; time.sleep(1.5)
@@ -200,6 +202,45 @@ def main():
             for i in L["order"]:
                 if nm(i)[0] not in seen: seen.add(nm(i)[0]); extra.append(team_entry(i))
     out_leagues.append({"ar": "أندية أخرى", "en": "Other clubs", "logo": 0, "teams": extra, "rows": [], "standings": ""})
+    # ---- players: top scorers and assists per league (365scores stats, 1 h cache)
+    players = {}
+    for li, L in enumerate(leagues):
+        try:
+            st = get("stats", AR, ttl=3300, competitions=L["cid"], type=1, phaseNum=-1)
+            cn = {c["id"]: c["name"] for c in st.get("competitors", [])}
+            tabs = {t["id"]: t for t in st["stats"]["athletesStats"]["tables"]}
+            def rows(tid):
+                out = []
+                for r in (tabs.get(tid) or {}).get("rows", [])[:10]:
+                    e = r["entity"]
+                    try: v = int(float(r["stats"][0]["value"]))
+                    except Exception: continue
+                    out.append({"p": e["name"], "t": cn.get(e.get("competitorId"), nm(e.get("competitorId"))[0] if e.get("competitorId") in names else ""), "v": v, "pos": e.get("positionName") or ""})
+                return out
+            g_, a_ = rows(1), rows(3)
+            if g_: players[str(li)] = {"goals": g_, "assists": a_}
+        except Exception as e:
+            print("stats fail", L["en"], e, file=sys.stderr)
+    # ---- tennis: today's matches (365scores allscores, sport 3)
+    tennis = []
+    try:
+        tx = get("games/allscores", AR, ttl=800, sports=3)
+        cat = {c["id"]: c["name"] for c in tx.get("countries", [])}
+        comp = {c["id"]: c for c in tx.get("competitions", [])}
+        for gm in tx.get("games", []):
+            h, a = gm["homeCompetitor"], gm["awayCompetitor"]
+            sets = []
+            for stg in gm.get("stages", []):
+                if stg.get("id") in (34, 35) or stg.get("homeCompetitorScore", -1) < 0: continue
+                sets.append("%d-%d" % (stg["homeCompetitorScore"], stg["awayCompetitorScore"]))
+            k = datetime.fromisoformat(gm["startTime"]).astimezone(TZ)
+            sg = gm.get("statusGroup")
+            tennis.append({"h": h["name"], "a": a["name"], "g": h.get("gender"), "dbl": "/" in h["name"] or "/" in a["name"],
+                           "st": "live" if sg == 3 else ("done" if sg == 4 else "soon"), "sets": sets, "time": k.strftime("%H:%M"),
+                           "day": (k.date() - today).days, "tour": gm.get("competitionDisplayName") or "", "cat": cat.get(comp.get(gm["competitionId"], {}).get("countryId"), ""),
+                           "win": 1 if h.get("isWinner") else (2 if a.get("isWinner") else 0), "round": gm.get("statusText") if sg == 3 else ""})
+    except Exception as e:
+        print("tennis fail", e, file=sys.stderr)
     # ---- per-team history: last 10 results and next 5 fixtures (6 h cache, so cron runs stay light)
     history = {}
     tids = []
@@ -215,7 +256,7 @@ def main():
             history[nm(i)[0]] = {"r": res, "f": fx}
         except Exception as e:
             print("history fail", i, e, file=sys.stderr)
-    json.dump({"generated": datetime.now(TZ).isoformat(), "source": "365scores (unofficial) + BSD", "leagues": out_leagues, "matches": out_matches, "history": history},
+    json.dump({"generated": datetime.now(TZ).isoformat(), "source": "365scores (unofficial) + BSD", "leagues": out_leagues, "matches": out_matches, "history": history, "players": players, "tennis": tennis},
               open(os.path.join(ROOT, "data/kora_real.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("leagues", len(out_leagues), "matches", len(out_matches), "with events", sum(1 for m in out_matches if "ev" in m),
           "with lineups", sum(1 for m in out_matches if "lu" in m), "channels listed", sum(1 for m in out_matches if m["channel_kind"] == "listed"))

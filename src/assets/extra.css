@@ -51,3 +51,4 @@ main.view{display:block}
 .hist .r.w{background:#2a9d4a}.hist .r.l{background:#d62828}.hist .r.d{background:#8a97ab}
 @media(max-width:700px){.hist .hr{grid-template-columns:20px 38px 1fr 50px 1fr;gap:5px;padding:8px;font-size:12.5px}}
 .hist .hs.vs{background:#eef2f8;color:#66788f;font-weight:600}.hist .hr>i:empty{display:block}
+.upd{color:#8a97ab;font-size:11px}footer{text-align:center;padding:14px}

@@ -62,6 +62,22 @@
     });
   });
 
+
+  // tennis + photo tabs
+  var tt = $('#tt');
+  if (tt) tt.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    $$('button', tt).forEach(function (x) { x.classList.toggle('on', x === b); });
+    $$('.tpn').forEach(function (p) { p.hidden = p.getAttribute('data-p') !== b.getAttribute('data-p'); });
+  });
+  var pt = $('#pt');
+  if (pt) pt.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    $$('button', pt).forEach(function (x) { x.classList.toggle('on', x === b); });
+    var c = b.getAttribute('data-c');
+    $$('#pg a').forEach(function (a) { a.style.display = (!c || a.getAttribute('data-cat') === c) ? '' : 'none'; });
+  });
+
   // standings tabs
   var lt = $('#lt');
   if (lt) lt.addEventListener('click', function (e) {

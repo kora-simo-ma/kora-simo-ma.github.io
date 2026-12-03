@@ -114,8 +114,7 @@ HEADER = HEADER.replace("<small>كورة</small></div>", "<small>كورة</small
 NOTE, FOOTER = rd("src/partials/note.html"), rd("src/partials/footer.html")
 if REAL:
     NOTE = ""
-    FOOTER = ('<footer>Kora · كورة · نسخة تجريبية<br><span class="disc">مصادر البيانات: 365Scores وBSD (bzzoiro.com)، وهي مصادر غير رسمية وقد تتأخر أو تحتوي أخطاء. الأخبار في هذا الموقع مولّدة تلقائيا من بيانات المباريات. قسم اللاعبين والتنس والصور ما زال تجريبيا. القناة المعتادة ليست تأكيدا للنقل. وهي لا ترتبط بأي دوري أو اتحاد أو ناقل. '
-              'الشعارات والأسماء ملك لأصحابها وتُستخدم للتعريف فقط. لا يوجد بث للمباريات في هذا الموقع.<br>آخر تحديث للبيانات: %s (توقيت المغرب)</span></footer>\n' % DATA.get("generated", "")[:16].replace("T", " "))
+    FOOTER = '<footer><span class="upd">آخر تحديث للبيانات: %s (توقيت المغرب)</span></footer>\n' % DATA.get("generated", "")[:16].replace("T", " ")
 DEMO_PHRASES = ["(بيانات تجريبية)", " · بيانات وهمية", "موسم تجريبي", "(نموذج)"]
 REAL_PREFIX = ("/match/", "/league/", "/team/", "/matches/", "/today/", "/tomorrow/", "/yesterday/", "/now/", "/competitions/", "/teams/", "/")
 NAV = [("/", "الرئيسية", "home"), ("/news/", "أخبار", "news"), ("/competitions/", "مسابقات", "competitions"), ("/teams/", "فرق", "teams"),
@@ -128,9 +127,10 @@ CSS_V = ""
 
 def page(path, title, desc, body, active=None, ld=None, typ="website", index=True, h1=None):
     """Write one complete HTML file for URL `path` ('/news/' -> dist/news/index.html)."""
-    if REAL and (path == "/" or (path.startswith(REAL_PREFIX) and not path.startswith(("/news/", "/players/", "/live/", "/tennis/", "/photos/", "/favorites/")))):
+    if REAL and (path == "/" or (path.startswith(REAL_PREFIX) and not path.startswith(("/news/",)))):
         for ph in DEMO_PHRASES:
             title, desc, body = title.replace(ph, ""), desc.replace(ph, ""), body.replace(ph, "")
+        body = body.replace("<small></small>", "").replace("قوائم تجريبية (نموذج). ", "")
         if ld: ld = json.loads(json.dumps(ld, ensure_ascii=False).replace("(بيانات تجريبية)", ""))
     robots = "noindex,nofollow" if (NOINDEX or not index) else "index,follow,max-image-preview:large"
     nav = "".join('<a href="%s"%s>%s</a>' % (u, ' class="on" aria-current="page"' if k == active else "", n) for u, n, k in NAV)
@@ -147,7 +147,7 @@ def page(path, title, desc, body, active=None, ld=None, typ="website", index=Tru
         % (esc(title), esc(desc), robots, FAVICON, esc(url), esc(SITE), typ, esc(title), esc(desc), esc(url), BASE_URL, CSS_V))
     if ld: head += '<script type="application/ld+json">%s</script>\n' % ldjson(ld)
     head += "</head>\n<body>\n<div class=\"wrap\">\n"
-    out = (head + HEADER + '\n<nav aria-label="التنقل الرئيسي">' + nav + "</nav>\n" + NOTE + '<div class="ads">مساحة إعلان (نموذج)</div>\n'
+    out = (head + HEADER + '\n<nav aria-label="التنقل الرئيسي">' + nav + "</nav>\n" + NOTE + ('' if REAL else '<div class="ads">مساحة إعلان (نموذج)</div>\n')
            + '<main class="view on">\n' + body + "\n</main>\n" + FOOTER + '</div>\n<script src="/assets/app.js?v=%s" defer></script>\n</body>\n</html>\n' % CSS_V)
     fn = os.path.join(OUT, path.strip("/"), "index.html") if path != "/" else os.path.join(OUT, "index.html")
     os.makedirs(os.path.dirname(fn), exist_ok=True)
@@ -163,12 +163,18 @@ def graph(*nodes): return {"@context": "https://schema.org", "@graph": [n for n 
 WEBSITE = {"@type": "WebSite", "name": SITE, "url": abs_url("/"), "inLanguage": "ar"}
 
 # ---------------- match list html ----------------
+WD = ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"]
+def daylabel(d):
+    if d == 0: return "اليوم"
+    if d == 1: return "غدا"
+    x = TODAY + timedelta(days=d)
+    return "%s %s" % (WD[x.weekday()], x.strftime("%d/%m"))
 def pill(m):
     if m["status"] == "live":
         return '<div class="pill live"><i>%s</i><i>-</i><i>%s</i><small>مباشر %d\'</small></div>' % (m["score"][0], m["score"][1], m["minute"])
     if m["status"] == "done":
-        return '<div class="pill"><i>%s</i><i>-</i><i>%s</i><small>%s</small></div>' % (m["score"][0], m["score"][1], "أمس · انتهت" if m["day"] == -1 else "انتهت")
-    return '<div class="pill">%s<small>%s</small></div>' % (m["time"], "غدا" if m["day"] > 0 else "اليوم")
+        return '<div class="pill"><i>%s</i><i>-</i><i>%s</i><small>%s</small></div>' % (m["score"][0], m["score"][1], "أمس · انتهت" if m["day"] == -1 else ("انتهت" if m["day"] == 0 else "انتهت · " + (TODAY + timedelta(days=m["day"])).strftime("%d/%m")))
+    return '<div class="pill">%s<small>%s</small></div>' % (m["time"], daylabel(m["day"]))
 def row(m):
     h, a = TEAMS[m["home"]], TEAMS[m["away"]]
     return ('<div class="m" data-s="%s" data-k="%d" data-id="%d">\n'
@@ -280,6 +286,7 @@ def build_match(m):
             + '<div class="box"><h2 class="t">الأحداث: البطاقات والتبديلات</h2><div class="tl">%s</div></div>\n' % evh
             + '<div class="box"><h2 class="t">%s</h2><div class="lu">%s</div></div>\n' % (lu_title(m), lu_html(m))
             + '<div class="box"><h2 class="t">روابط ذات صلة</h2><div class="rel">%s</div></div>' % rel)
+    if REAL: body = re.sub(r'<div class="mnote">.*?</div>', "", body, flags=re.S)
     t = "%s ضد %s | %s | الموعد والقناة والتشكيلة | Kora" % (m["home"], m["away"], lg["ar"])
     d = "%s ضد %s في %s: الموعد %s، القناة الناقلة، التشكيلة والبطاقات والتبديلات (بيانات تجريبية)." % (m["home"], m["away"], lg["ar"], m["time"])
     page(m["url"], t, d, body, active="matches", ld=graph(ev_ld(m), bl), typ="article")
@@ -341,6 +348,65 @@ def real_aside():
     feat = "".join('<div class="f"><div class="tm">%s</div><h4><a href="%s">%s</a></h4></div>' % (esc(s["meta"]), s["url"], esc(s["title"])) for s in S[:3])
     news = "".join('<article><h3><a href="%s">%s</a></h3><p>%s</p></article>' % (s["url"], esc(s["title"]), esc(s["P"][0])) for s in S[3:7])
     return ('<aside class="side"><div class="feat">%s</div><div class="news"><h2>آخر الأخبار <a href="/news/" style="margin-inline-start:auto;font-size:12px;color:#ffc27a">كل الأخبار ›</a></h2>%s</div></aside>' % (feat, news))
+
+# ---------------- real players / live / tennis / photos (REAL mode) ----------------
+def real_players():
+    PL = DATA.get("players", {})
+    ids = [i for i in range(len(LEAGUES)) if str(i) in PL]
+    tabs = "".join('<button class="%s" data-i="%d">%s</button>' % ("on" if n == 0 else "", i, esc(LEAGUES[i]["ar"])) for n, i in enumerate(ids))
+    def tbl(i, key, head):
+        h = "<tr><th>#</th><th>اللاعب</th><th>الفريق</th><th>%s</th></tr>" % head
+        for n, r in enumerate(PL[str(i)][key], 1):
+            tm = TEAMS.get(r["t"]); tt = '<a href="%s">%s</a>' % (u_team(tm), esc(r["t"])) if tm else esc(r["t"])
+            h += '<tr><td>%d</td><td class="n">%s<small style="color:#66788f;font-weight:400"> · %s</small></td><td>%s</td><td class="pts">%d</td></tr>' % (n, esc(r["p"]), esc(r["pos"]), tt, r["v"])
+        return h
+    body = ""
+    for n, i in enumerate(ids):
+        for key, head, title in (("goals", "أهداف", "الهدافون"), ("assists", "صناعة", "أكثر صناعة للأهداف")):
+            if not PL[str(i)].get(key): continue
+            body += '<div class="tw"%s><h3 style="padding:10px 14px 0;font-size:14px">%s: %s</h3><table class="st" data-i="%d">%s</table></div>' % ("" if n == 0 else " hidden", title, esc(LEAGUES[i]["ar"]), i, tbl(i, key, head))
+    crumb, bl = crumbs([("/", "الرئيسية"), (None, "لاعبون")])
+    return crumb + '\n<div class="box"><h1>لاعبون: الهدافون وصناع الأهداف</h1><div class="tabs" id="lt">%s</div>%s</div>' % (tabs, body), bl
+def real_live():
+    live = [m for m in MATCHES if m["status"] == "live"]
+    crumb, bl = crumbs([("/", "الرئيسية"), (None, "أحداث حية")])
+    if not live:
+        nxt = sorted([m for m in MATCHES if m["status"] == "soon"], key=lambda m: (m["day"], m["time"]))[:5]
+        body = crumb + '\n<div class="box"><h1>أحداث حية</h1><div class="empty">لا توجد مباريات مباشرة الآن في المسابقات المغطاة.</div></div>'
+        if nxt: body += '\n<section class="matches"><h2>المباريات القادمة</h2>%s</section>' % match_rows(nxt)
+        return body, bl
+    body = crumb + '\n<div class="box"><h1>أحداث حية</h1></div>'
+    for m in live:
+        ev = events(m)
+        evh = "".join('<div><b>%d\'</b><span>%s</span><span>%s</span></div>' % (x["m"],
+              {"s": '<i class="sb" aria-label="تبديل">⇄</i>', "g": '<i class="sb" aria-label="هدف">⚽</i>'}.get(x["k"]) or '<i class="cd %s"></i>' % x["k"],
+              esc({"s": "%s: تبديل (%s ↔ %s)" % (x["t"], x["p"], x["o"]), "g": "%s: هدف (%s)" % (x["t"], x["p"]), "y": "%s: بطاقة صفراء (%s)" % (x["t"], x["p"]), "r": "%s: بطاقة حمراء (%s)" % (x["t"], x["p"])}[x["k"]])) for x in ev) or '<div style="display:block;color:#66788f">لا أحداث حتى الآن.</div>'
+        body += '\n<section class="matches">%s<div class="tl">%s</div></section>' % (match_rows([m]), evh)
+    return body, bl
+def real_tennis():
+    T = DATA.get("tennis", [])
+    def women(t): return t.get("g") == 2 or "WTA" in t.get("cat", "") or "نسائي" in t.get("cat", "")
+    groups = [("men", "الرجال", [t for t in T if not t["dbl"] and not women(t)]), ("women", "السيدات", [t for t in T if not t["dbl"] and women(t)]), ("dbl", "الزوجي", [t for t in T if t["dbl"]])]
+    order = {"live": 0, "soon": 1, "done": 2}
+    def line(t):
+        if t["st"] == "soon": sc = t["time"]
+        else:
+            sc = "  ".join(t["sets"]) or "-"
+            if t["st"] == "live": sc += "<em>● مباشر</em>"
+        pw = lambda n, w: ("<b>%s</b>" if t["win"] == w else "%s") % esc(n)
+        return '<div class="tn"><div class="pl">%s<br>%s<br><small style="color:#66788f">%s%s</small></div><div class="sets">%s</div></div>' % (pw(t["h"], 1), pw(t["a"], 2), esc(t["tour"]), (" · " + esc(t["cat"])) if t["cat"] else "", sc)
+    tabs = "".join('<button class="%s" data-p="%s">%s</button>' % ("on" if n == 0 else "", k, n_) for n, (k, n_, _) in enumerate(groups))
+    panels = "".join('<div class="tpn" data-p="%s"%s>%s</div>' % (k, "" if n == 0 else " hidden", "".join(line(t) for t in sorted(l, key=lambda t: (order[t["st"]], t["time"]))) or '<div class="empty">لا توجد مباريات الآن.</div>') for n, (k, _, l) in enumerate(groups))
+    crumb, bl = crumbs([("/", "الرئيسية"), (None, "تنس")])
+    return crumb + '\n<div class="box"><h1>تنس</h1><p class="meta" style="padding:0 14px">مباريات اليوم المختارة</p><div class="tabs" id="tt">%s</div>%s</div>' % (tabs, panels), bl
+def real_photos():
+    P = json.loads(rd("data/photos.json"))
+    cats = [("", "الكل"), ("stadium", "ملاعب"), ("match", "مباريات")]
+    tabs = "".join('<button class="%s" data-c="%s">%s</button>' % ("on" if n == 0 else "", c, n_) for n, (c, n_) in enumerate(cats))
+    items = "".join('<a href="%s" target="_blank" rel="noopener" data-cat="%s"><img src="/assets/photos/%s" alt="%s" loading="lazy" style="width:100%%;height:140px;object-fit:cover;display:block"><span>%s<br><small style="color:#66788f">الصورة: %s · %s · ويكيميديا كومنز</small></span></a>' % (
+        esc(p["page"]), p["cat"], p["file"], esc(p["cap"]), esc(p["cap"]), esc(p["author"]), esc(p["lic"])) for p in P)
+    crumb, bl = crumbs([("/", "الرئيسية"), (None, "صور")])
+    return crumb + '\n<div class="box"><h1>معرض الصور</h1><div class="tabs" id="pt">%s</div><div class="ph3" id="pg">%s</div></div>' % (tabs, items), bl
 
 def build_all():
     global CSS_V
@@ -426,7 +492,7 @@ def build_all():
     for a, t in TEAMS.items():
         g = LEAGUES[t["league"]]; ms = teams_of(a)
         crumb, bl = crumbs([("/", "الرئيسية"), ("/teams/", "فرق"), (u_league(t["league"]), g["ar"]), (None, a)])
-        mt = ('<div class="box">' + matches_section(ms, "مباريات " + esc(a), controls=False) + "</div>") if ms else '<div class="box"><h2 class="t">مباريات %s</h2><div class="empty">لا توجد مباريات في الجدول التجريبي.</div></div>' % esc(a)
+        mt = ('<div class="box">' + matches_section(ms, "مباريات " + esc(a), controls=False) + "</div>") if ms else '<div class="box"><h2 class="t">مباريات %s</h2><div class="empty">لا توجد مباريات في الجدول حالياً.</div></div>' % esc(a)
         info_box = ""
         if REAL:
             rw = next((r for r in (g.get("rows") or []) if r["t"] == a), None)
@@ -463,9 +529,12 @@ def build_all():
     page("/favorites/", "فرقي المفضلة | " + SITE, "اختر فرقك المفضلة (تُحفظ على جهازك فقط).", fh, "favorites", ld=graph(WEBSITE))
 
     # ---- other sections
-    meta = {"players": ("لاعبون", "أفضل اللاعبين والهدافون (بيانات تجريبية)."), "live": ("أحداث المباراة الحية", "أحداث المباراة الحية: الدقيقة والبطاقات والتبديلات."),
-            "tennis": ("تنس", "نتائج وجداول التنس (بيانات تجريبية)."), "photos": ("صور", "معرض الصور (صور نموذجية).")}
+    meta = {"players": ("لاعبون", "هدافو وأفضل لاعبي الدوريات الكبرى هذا الموسم."), "live": ("أحداث المباراة الحية", "أحداث المباراة الحية: الدقيقة والبطاقات والتبديلات."),
+            "tennis": ("تنس", "نتائج وجداول التنس: رجال وسيدات وزوجي."), "photos": ("صور", "صور ملاعب ومباريات من ويكيميديا كومنز بتراخيص حرة مع ذكر المصدر والرخصة.")}
     for k, (name, desc) in meta.items():
+        if REAL:
+            body, bl = {"players": real_players, "live": real_live, "tennis": real_tennis, "photos": real_photos}[k]()
+            page("/%s/" % k, "%s | %s" % (name, SITE), desc, body, k, ld=graph(WEBSITE, bl)); continue
         h = rd("src/pages/%s.html" % k)
         if k == "live":
             nm = re.search(r'<div class="lscore"><div>(?:<img[^>]*>)([^<]*)</div>', h)
