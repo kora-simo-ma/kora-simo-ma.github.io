@@ -52,3 +52,10 @@ main.view{display:block}
 @media(max-width:700px){.hist .hr{grid-template-columns:20px 38px 1fr 50px 1fr;gap:5px;padding:8px;font-size:12.5px}}
 .hist .hs.vs{background:#eef2f8;color:#66788f;font-weight:600}.hist .hr>i:empty{display:block}
 .upd{color:#8a97ab;font-size:11px}footer{text-align:center;padding:14px}
+
+.appdl{padding:16px 18px;line-height:1.9;font-size:15px;color:#1c2a3f}
+.appdl h2{font-size:16px;margin:18px 0 6px;color:#0b1f3a}
+.appdl ol{margin:0 20px 0 0;padding:0 0 0 0}.appdl li{margin:4px 0}
+.appbtn{display:inline-block;background:#ff8a00;color:#0b1f3a;font-weight:800;font-size:17px;padding:12px 28px;border-radius:26px;text-decoration:none}
+.appbtn:hover{background:#ffa033}.appdl small{display:block;color:#66788f;font-size:12px;margin-top:8px}
+footer a.dl{color:#1d6fd1;font-weight:700}

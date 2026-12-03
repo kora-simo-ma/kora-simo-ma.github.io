@@ -114,7 +114,7 @@ HEADER = HEADER.replace("<small>كورة</small></div>", "<small>كورة</small
 NOTE, FOOTER = rd("src/partials/note.html"), rd("src/partials/footer.html")
 if REAL:
     NOTE = ""
-    FOOTER = '<footer><span class="upd">آخر تحديث للبيانات: %s (توقيت المغرب)</span></footer>\n' % DATA.get("generated", "")[:16].replace("T", " ")
+    FOOTER = '<footer><a class="dl" href="/app/">حمل التطبيق</a> · <span class="upd">آخر تحديث للبيانات: %s (توقيت المغرب)</span></footer>\n' % DATA.get("generated", "")[:16].replace("T", " ")
 DEMO_PHRASES = ["(بيانات تجريبية)", " · بيانات وهمية", "موسم تجريبي", "(نموذج)"]
 REAL_PREFIX = ("/match/", "/league/", "/team/", "/matches/", "/today/", "/tomorrow/", "/yesterday/", "/now/", "/competitions/", "/teams/", "/")
 NAV = [("/", "الرئيسية", "home"), ("/news/", "أخبار", "news"), ("/competitions/", "مسابقات", "competitions"), ("/teams/", "فرق", "teams"),
@@ -528,6 +528,26 @@ def build_all():
         for gi, g in enumerate(LEAGUES) if g["teams"])
     fh = fix(rd("src/pages/favorites.html").replace("<!--FAVS-->", favs))
     page("/favorites/", "فرقي المفضلة | " + SITE, "اختر فرقك المفضلة (تُحفظ على جهازك فقط).", fh, "favorites", ld=graph(WEBSITE))
+
+    # ---- app download page
+    apk_kb = os.path.getsize(os.path.join(ROOT, "src", "app", "Kora.apk")) // 1024
+    app_body = (
+        '<div class="crumb"><a href="/">الرئيسية</a> › حمل التطبيق</div>\n'
+        '<div class="box"><h1>حمل تطبيق Kora كورة للأندرويد</h1>\n<div class="appdl">\n'
+        '<p>نتائج ومواعيد وقنوات مباريات اليوم في تطبيق خفيف على هاتفك، بنفس بيانات الموقع وتحديثها المستمر.</p>\n'
+        '<p><a class="appbtn" href="/app/Kora.apk" download>تحميل التطبيق (APK)</a><small>الإصدار 1.0 · أندرويد 5.0 فما فوق · %d كيلوبايت · مجاني</small></p>\n'
+        '<h2>طريقة التثبيت</h2>\n<ol><li>اضغط على زر التحميل وانتظر نزول الملف.</li>'
+        '<li>افتح الملف من إشعارات التحميل أو من تطبيق الملفات.</li>'
+        '<li>إذا طلب منك الهاتف السماح بالتثبيت من هذا المصدر، فعّل الخيار ثم ارجع واضغط تثبيت.</li>'
+        '<li>افتح Kora من الشاشة الرئيسية.</li></ol>\n'
+        '<h2>أو بدون تحميل ملف</h2>\n'
+        '<p><b>أندرويد (Chrome):</b> افتح الموقع، ثم قائمة النقاط الثلاث، ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p>\n'
+        '<p><b>آيفون (Safari):</b> افتح الموقع، اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».</p>\n'
+        '</div></div>' % apk_kb)
+    page("/app/", "حمل تطبيق Kora كورة للأندرويد | " + SITE, "حمل تطبيق Kora للأندرويد: نتائج ومواعيد وقنوات مباريات اليوم، مجاني. طريقة التثبيت وبديل التثبيت من المتصفح.", app_body, None,
+         ld=graph(WEBSITE, {"@type": "SoftwareApplication", "name": "Kora كورة", "operatingSystem": "Android", "applicationCategory": "SportsApplication",
+                            "inLanguage": "ar", "downloadUrl": abs_url("/app/Kora.apk"), "softwareVersion": "1.0", "fileSize": "%dKB" % apk_kb,
+                            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "MAD"}}))
 
     # ---- other sections
     meta = {"players": ("لاعبون", "هدافو وأفضل لاعبي الدوريات الكبرى هذا الموسم."), "live": ("أحداث المباراة الحية", "أحداث المباراة الحية: الدقيقة والبطاقات والتبديلات."),
