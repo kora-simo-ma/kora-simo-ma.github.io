@@ -565,6 +565,7 @@ def build_all():
     with open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8") as f: f.write(robots)
     INDEXNOW_KEY = "322611d2c6dbd709a989f1038e955845"
     with open(os.path.join(OUT, INDEXNOW_KEY + ".txt"), "w", encoding="utf-8") as f: f.write(INDEXNOW_KEY)
+    with open(os.path.join(OUT, "google1ce934097ce9ef99.html"), "w", encoding="utf-8") as f: f.write("google-site-verification: google1ce934097ce9ef99.html")
     hdr = "/*\n  X-Robots-Tag: noindex, nofollow\n" if NOINDEX else ""
     hdr += "/assets/*\n  Cache-Control: public, max-age=604800\n"
     with open(os.path.join(OUT, "_headers"), "w", encoding="utf-8") as f: f.write(hdr)
