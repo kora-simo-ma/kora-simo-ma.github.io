@@ -200,7 +200,22 @@ def main():
             for i in L["order"]:
                 if nm(i)[0] not in seen: seen.add(nm(i)[0]); extra.append(team_entry(i))
     out_leagues.append({"ar": "أندية أخرى", "en": "Other clubs", "logo": 0, "teams": extra, "rows": [], "standings": ""})
-    json.dump({"generated": datetime.now(TZ).isoformat(), "source": "365scores (unofficial) + BSD", "leagues": out_leagues, "matches": out_matches},
+    # ---- per-team history: last 10 results and next 5 fixtures (6 h cache, so cron runs stay light)
+    history = {}
+    tids = []
+    for L in leagues:
+        tids += [i for i in L["order"] if i not in tids]
+    def slim(g):
+        return {"d": g["startTime"][:10], "h": g["homeCompetitor"]["name"], "a": g["awayCompetitor"]["name"],
+                "hs": int(g["homeCompetitor"].get("score", -1)), "as": int(g["awayCompetitor"].get("score", -1)), "c": g.get("competitionDisplayName") or "", "src": g["id"]}
+    for i in tids:
+        try:
+            res = [slim(g) for g in get("games/results", AR, ttl=21600, competitors=i, games=10).get("games", []) if g.get("statusGroup") == 4 and g["homeCompetitor"].get("score", -1) >= 0][:10]
+            fx = [slim(g) for g in get("games/fixtures", AR, ttl=21600, competitors=i, games=5).get("games", [])][:5]
+            history[nm(i)[0]] = {"r": res, "f": fx}
+        except Exception as e:
+            print("history fail", i, e, file=sys.stderr)
+    json.dump({"generated": datetime.now(TZ).isoformat(), "source": "365scores (unofficial) + BSD", "leagues": out_leagues, "matches": out_matches, "history": history},
               open(os.path.join(ROOT, "data/kora_real.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("leagues", len(out_leagues), "matches", len(out_matches), "with events", sum(1 for m in out_matches if "ev" in m),
           "with lineups", sum(1 for m in out_matches if "lu" in m), "channels listed", sum(1 for m in out_matches if m["channel_kind"] == "listed"))

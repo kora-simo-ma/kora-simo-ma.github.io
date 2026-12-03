@@ -436,9 +436,22 @@ def build_all():
                 info_box = ('<div class="box"><h2 class="t">معلومات الفريق</h2><div class="tinfo"><div><b>%d</b><small>المركز</small></div><div><b>%d</b><small>النقاط</small></div><div><b>%d</b><small>مباريات</small></div>'
                             '<div><b>%d</b><small>فوز</small></div><div><b>%d</b><small>تعادل</small></div><div><b>%d</b><small>خسارة</small></div><div><b>%d:%d</b><small>الأهداف</small></div></div>'
                             '<p class="meta" style="padding:0 14px 12px">%s%s</p></div>\n') % (rw["pos"], rw["pts"], rw["p"], rw["w"], rw["d"], rw["l"], rw["gf"], rw["ga"], esc(g["ar"]), (" · الملعب: " + esc(vn)) if vn else "")
+        hist_box = ""
+        if REAL:
+            H = DATA.get("history", {}).get(a)
+            def tl(n): return '<a href="%s">%s</a>' % (u_team(TEAMS[n]), esc(n)) if n in TEAMS else "<span>%s</span>" % esc(n)
+            def hrow(x, done):
+                mid = ('<b class="hs">%d - %d</b>' % (x["hs"], x["as"])) if done else '<b class="hs vs">ضد</b>'
+                res = "<i></i>"
+                if done:
+                    mine, opp = (x["hs"], x["as"]) if x["h"] == a else (x["as"], x["hs"])
+                    res = '<i class="r %s">%s</i>' % ("w" if mine > opp else ("l" if mine < opp else "d"), "ف" if mine > opp else ("خ" if mine < opp else "ت"))
+                return '<div class="hr">%s<span class="d">%s</span><span class="t home">%s</span>%s<span class="t away">%s</span><span class="c">%s</span></div>' % (res, x["d"][5:].replace("-", "/"), tl(x["h"]), mid, tl(x["a"]), esc(x["c"]))
+            if H and H.get("r"): hist_box += '<div class="box"><h2 class="t">آخر النتائج</h2><div class="hist">%s</div></div>\n' % "".join(hrow(x, True) for x in H["r"])
+            if H and H.get("f"): hist_box += '<div class="box"><h2 class="t">المباريات القادمة</h2><div class="hist">%s</div></div>\n' % "".join(hrow(x, False) for x in H["f"])
         others = "".join('<a href="%s">%s</a>' % (u_team(TEAMS[c["a"]]), esc(c["a"])) for c in g["teams"] if c["a"] != a)
-        body = (crumb + '\n<div class="box"><div class="thead"><img src="%s" alt="" width="64" height="64"><div><h1>%s | %s</h1><small><a href="%s">%s</a> </small></div></div></div>\n%s%s\n<div class="box"><h2 class="t">فرق أخرى في %s</h2><div class="rel">%s</div></div>'
-                % (logo(t), esc(a), esc(t["n"]), u_league(t["league"]), esc(g["ar"]), info_box, mt, esc(g["ar"]), others))
+        body = (crumb + '\n<div class="box"><div class="thead"><img src="%s" alt="" width="64" height="64"><div><h1>%s | %s</h1><small><a href="%s">%s</a> </small></div></div></div>\n%s%s%s\n<div class="box"><h2 class="t">فرق أخرى في %s</h2><div class="rel">%s</div></div>'
+                % (logo(t), esc(a), esc(t["n"]), u_league(t["league"]), esc(g["ar"]), info_box, hist_box, mt, esc(g["ar"]), others))
         page(u_team(t), "%s (%s): المباريات والترتيب | Kora" % (a, t["n"]), "صفحة فريق %s في %s: المباريات والنتائج (بيانات تجريبية)." % (a, g["ar"]), body, "teams",
              ld=graph({"@type": "SportsTeam", "name": a, "alternateName": t["n"], "sport": "Association football", "url": abs_url(u_team(t)), "memberOf": {"@type": "SportsOrganization", "name": g["ar"], "url": abs_url(u_league(t["league"]))}}, bl))
 

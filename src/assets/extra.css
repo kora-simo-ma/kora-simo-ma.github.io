@@ -39,3 +39,15 @@ main.view{display:block}
 .tinfo div{background:#eef2f8;border-radius:8px;padding:8px 4px;text-align:center}
 .tinfo b{display:block;font-size:17px;color:#0b1f3a;font-variant-numeric:tabular-nums}
 .tinfo small{font-size:11px;color:#66788f}
+
+.hist .hr{display:grid;grid-template-columns:22px 44px 1fr 56px 1fr;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid #e8ecf3;font-size:13.5px}
+.hist .hr:last-child{border-bottom:0}
+.hist .d{color:#66788f;font-size:12px;direction:ltr;text-align:right}
+.hist .t{font-weight:600}.hist .t.home{text-align:right}.hist .t.away{text-align:left}
+.hist .t a{color:inherit}.hist .t a:hover{text-decoration:underline}
+.hist .hs{text-align:center;direction:ltr;background:#0b1f3a;color:#fff;border-radius:6px;padding:2px 0;font-size:13px;font-variant-numeric:tabular-nums}
+.hist .c{display:none}
+.hist .r{font-style:normal;width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px;text-align:center;line-height:20px;font-weight:700}
+.hist .r.w{background:#2a9d4a}.hist .r.l{background:#d62828}.hist .r.d{background:#8a97ab}
+@media(max-width:700px){.hist .hr{grid-template-columns:20px 38px 1fr 50px 1fr;gap:5px;padding:8px;font-size:12.5px}}
+.hist .hs.vs{background:#eef2f8;color:#66788f;font-weight:600}.hist .hr>i:empty{display:block}
