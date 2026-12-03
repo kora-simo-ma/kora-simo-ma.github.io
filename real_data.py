@@ -136,7 +136,14 @@ def main():
             minute = int(ge.get("gameTime") or 0) if status == "live" else (90 if status == "done" else 0)
             ch = [x["channel_name"] for x in lst if same(x["home_team"], nm(hid)[1]) and same(x["away_team"], nm(aid)[1])]
             ch = list(dict.fromkeys(ch))[:4]
-            if ch: chan, kind = " / ".join(ch), "listed"
+            # Streaming-only app names (TOD, Shahid, ...) confuse viewers who want the TV channel;
+            # when a league has a known Moroccan TV channel, prefer it over streaming apps.
+            STREAMING = ("tod", "shahid", "starzplay", "bein sports connect", "bein connect")
+            def is_stream(c): return any(s in c.lower() for s in STREAMING)
+            tv = [c for c in ch if not is_stream(c)]
+            if tv: chan, kind = " / ".join(tv), "listed"
+            elif ch and L["usual"]: chan, kind = L["usual"], "usual"
+            elif ch: chan, kind = " / ".join(ch), "listed"
             elif L["usual"]: chan, kind = L["usual"], "usual"
             else: chan, kind = "غير متوفرة", "none"
             m = {"id": 1000 + len(out_matches), "src": gid, "league": li, "home": nm(hid)[0], "away": nm(aid)[0], "hl": None, "al": None,
